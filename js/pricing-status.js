@@ -1,5 +1,5 @@
 const PRICING_STATUS = Object.freeze({
-  checkedAt: "2026-12-08",
+  checkedAt: "2026-12-10",
   status: "attention",
 });
 
