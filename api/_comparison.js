@@ -1,5 +1,11 @@
-const { PRICING, PRICING_META } = require("../js/pricing.js");
-const { calcCost, effectiveRates, MAX_TOKENS_PER_SCENARIO } = require("../js/calculator.js");
+const { PRICING, PRICING_META, RETIRED_MODELS } = require("../js/pricing.js");
+const {
+  calcCost,
+  effectiveRates,
+  isConversational,
+  MAX_TOKENS_PER_SCENARIO,
+  modelCategory,
+} = require("../js/calculator.js");
 
 function httpError(status, message, details) {
   const error = new Error(message);
@@ -46,6 +52,20 @@ function validateCompareInput(input) {
   }
 }
 
+function unknownModelError(id) {
+  const validModelIds = PRICING.map((model) => model.id);
+  if (!Object.hasOwn(RETIRED_MODELS, id)) {
+    return httpError(400, "baselineModelId não encontrado.", { code: "model_not_found", validModelIds });
+  }
+  const { provider, removedAt, reason } = RETIRED_MODELS[id];
+  const date = removedAt.split("-").reverse().join("/");
+  return httpError(
+    400,
+    `baselineModelId "${id}" saiu do catálogo em ${date}: ${reason}. Não há substituto automático; escolha outro ID.`,
+    { code: "model_retired", retiredModel: { id, provider, removedAt, reason }, validModelIds }
+  );
+}
+
 function comparePrices(input = {}) {
   validateCompareInput(input);
   const inputTokens = finiteTokens(input.inputTokens, "inputTokens");
@@ -58,9 +78,7 @@ function comparePrices(input = {}) {
     : null;
 
   if (input.baselineModelId && !baseline) {
-    throw httpError(400, "baselineModelId não encontrado.", {
-      validModelIds: PRICING.map((model) => model.id),
-    });
+    throw unknownModelError(input.baselineModelId);
   }
   if (provider && !PRICING.some((model) => model.provider.toLocaleLowerCase("pt-BR") === normalizedProvider)) {
     throw httpError(400, "provider não encontrado.", {
@@ -69,26 +87,29 @@ function comparePrices(input = {}) {
   }
 
   const baselineCost = baseline ? calcCost(baseline, inputTokens, outputTokens, { batch }) : null;
-  const results = PRICING.filter(
+  const rows = PRICING.filter(
     (model) => !normalizedProvider || model.provider.toLocaleLowerCase("pt-BR") === normalizedProvider
   ).map((model) => {
     const costUsd = calcCost(model, inputTokens, outputTokens, { batch });
     const rates = effectiveRates(model, { batch });
+    // Só há economia a informar entre modelos que fazem o mesmo tipo de trabalho.
+    const comparable = baseline !== null && modelCategory(model) === modelCategory(baseline);
     return {
       modelId: model.id,
       provider: model.provider,
       model: model.name,
+      category: modelCategory(model),
       costUsd,
       inputUsdPerMillion: rates.input,
       outputUsdPerMillion: rates.output,
       batchApplied: batch && typeof model.batchDiscount === "number",
-      differenceFromBaselineUsd: baselineCost === null ? null : costUsd - baselineCost,
+      differenceFromBaselineUsd: comparable ? costUsd - baselineCost : null,
       savingsVsBaselinePercent:
-        baselineCost > 0 ? ((baselineCost - costUsd) / baselineCost) * 100 : null,
+        comparable && baselineCost > 0 ? ((baselineCost - costUsd) / baselineCost) * 100 : null,
       note: model.note || null,
     };
-  }).sort((a, b) => a.costUsd - b.costUsd || a.model.localeCompare(b.model))
-    .slice(0, input.limit || PRICING.length);
+  }).sort((a, b) => a.costUsd - b.costUsd || a.model.localeCompare(b.model));
+  const results = rows.filter(isConversational).slice(0, input.limit || PRICING.length);
 
   return {
     input: { inputTokens, outputTokens, batch, baselineModelId: baseline?.id || null, provider, limit: input.limit || null },
@@ -100,19 +121,28 @@ function comparePrices(input = {}) {
     },
     cheapest: results[0] || null,
     baseline: baseline
-      ? { modelId: baseline.id, provider: baseline.provider, model: baseline.name, costUsd: baselineCost }
+      ? {
+          modelId: baseline.id,
+          provider: baseline.provider,
+          model: baseline.name,
+          category: modelCategory(baseline),
+          costUsd: baselineCost,
+        }
       : null,
     results,
-    disclaimer: "Estimativa com o mesmo volume de tokens em todos os modelos; cache, impostos e taxas por requisição não estão incluídos.",
+    nonConversational: rows.filter((row) => !isConversational(row)),
+    disclaimer: "Estimativa com o mesmo volume de tokens em todos os modelos, na faixa-base de contexto: prompts longos custam mais em alguns modelos (veja note). Cache, impostos e taxas por requisição não estão incluídos. Modelos que não conversam ficam em nonConversational e não entram em results nem em cheapest.",
   };
 }
 
 function listModels(provider) {
   const normalized = provider ? String(provider).toLocaleLowerCase("pt-BR") : null;
+  const models = PRICING.filter((model) => !normalized || model.provider.toLocaleLowerCase("pt-BR") === normalized)
+    .map((model) => ({ ...model, category: modelCategory(model) }));
   return {
     reviewedAt: PRICING_META.updatedAt,
-    count: PRICING.filter((model) => !normalized || model.provider.toLocaleLowerCase("pt-BR") === normalized).length,
-    models: PRICING.filter((model) => !normalized || model.provider.toLocaleLowerCase("pt-BR") === normalized),
+    count: models.length,
+    models,
     sources: PRICING_META.sources,
   };
 }

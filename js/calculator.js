@@ -85,6 +85,27 @@
     }).format(value);
   }
 
+  // Nunca arredonda para "100%" ou "0%" uma diferença que não é total nem nula:
+  // 99,82% vira "99,8%" e 0,3% vira "<1%".
+  function formatPercent(value) {
+    const percent = Math.abs(value);
+    if (percent > 0 && percent < 1) return "<1%";
+    if (percent > 99 && percent < 100) {
+      return `${(Math.floor(percent * 10) / 10).toFixed(1).replace(".", ",")}%`;
+    }
+    return `${percent.toFixed(0)}%`;
+  }
+
+  const CHAT_CATEGORY = "chat";
+
+  function modelCategory(model) {
+    return model.category || CHAT_CATEGORY;
+  }
+
+  function isConversational(model) {
+    return modelCategory(model) === CHAT_CATEGORY;
+  }
+
   function hasBatchDiscount(model) {
     return typeof model.batchDiscount === "number" && model.batchDiscount > 0;
   }
@@ -123,9 +144,12 @@
     effectiveRates,
     formatMoney,
     formatNumber,
+    formatPercent,
     hasBatchDiscount,
+    isConversational,
     isValidExchangeRate,
     MAX_TOKENS_PER_SCENARIO,
+    modelCategory,
     parseTokenValue,
     splitTokenTotal,
   };

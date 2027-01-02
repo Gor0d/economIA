@@ -102,7 +102,7 @@
 
   function formatUnitPrice(value) {
     if (value === null || value === undefined) return "Indisponível";
-    const digits = value < 0.1 ? 3 : value < 1 ? 2 : 2;
+    const digits = value < 0.1 ? 4 : value < 1 ? 3 : 2;
     return `US$ ${value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: digits })}`;
   }
 

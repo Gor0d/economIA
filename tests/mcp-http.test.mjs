@@ -59,5 +59,10 @@ test("MCP POST inicializa, lista e chama ferramentas pelo transporte real", asyn
     assert.ok(list.structuredContent.models.length > 0);
     const comparison = await rpc(4, "tools/call", { name: "compare_ai_model_prices", arguments: { inputTokens: 1000000, outputTokens: 100000, limit: 3 } });
     assert.equal(comparison.structuredContent.results.length, 3);
+    assert.equal(comparison.structuredContent.cheapest.category, "chat");
+    assert.deepEqual(comparison.structuredContent.nonConversational.map(m => m.modelId), ["jev"]);
+    const retired = await rpc(5, "tools/call", { name: "compare_ai_model_prices", arguments: { inputTokens: 1, outputTokens: 1, baselineModelId: "gpt-5" } });
+    assert.equal(retired.isError, true);
+    assert.match(retired.content[0].text, /"gpt-5" saiu do catálogo.*list_ai_models/);
   });
 });

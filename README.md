@@ -8,11 +8,12 @@
 
 Site que responde uma pergunta simples: *"quanto eu gastei, e quanto teria gasto se
 tivesse usado outro modelo?"*. Você informa os tokens de entrada/saída e o modelo usado; a
-calculadora mostra o custo com todos os modelos cadastrados — hoje **58 modelos em 14
+calculadora mostra o custo com todos os modelos cadastrados — hoje **72 modelos em 14
 provedores** (Anthropic, OpenAI, Google, DeepSeek, xAI, Mistral, Moonshot AI, Z.ai,
 Qwen, MiniMax, Cohere, Perplexity, Tencent e TypeSafe AI) —
 ordenados do mais barato ao mais caro, com a economia (ou o quanto custaria a mais) em
-relação ao que você usou.
+relação ao que você usou. Modelos que não conversam, como o Jev, aparecem em uma categoria
+própria e não entram no menor custo.
 
 ## Origem
 
@@ -103,8 +104,9 @@ npm run accept:drift    # após revisar preços/fontes, aceita os sinais atuais 
   e fontes oficiais separados. O texto digitado nunca sai do navegador.
 - **Dois modos de entrada**: tokens de entrada/saída separados, ou só o total com uma
   estimativa de divisão (com perfis prontos: chat, código, agentes).
-- **Modo de cobrança Padrão / Batch API (−50%)**: aplica o desconto oficial de Batch API nos
-  modelos que o publicam (Anthropic, OpenAI, Google e Qwen); os demais mostram "sem Batch API" e
+- **Modo de cobrança Padrão / Batch API (até −50%)**: aplica o desconto oficial de Batch API nos
+  modelos que o publicam (50% em Anthropic, OpenAI, Google, Mistral e Qwen3.8 Max; 40% em Kimi K3 e
+  K3.1 Pro; 20% no Grok); os demais mostram "sem Batch API" e
   mantêm o preço padrão — nunca inventa desconto onde não é documentado.
 - **Câmbio USD→BRL automático**, com cache de 12h no navegador e opção de digitar um valor
   manual.
@@ -162,8 +164,24 @@ Exemplo:
 ```bash
 curl -X POST https://economia-calculadora.vercel.app/api/compare \
   -H "Content-Type: application/json" \
-  -d '{"inputTokens":1000000,"outputTokens":100000,"baselineModelId":"gpt-5","limit":5}'
+  -d '{"inputTokens":1000000,"outputTokens":100000,"baselineModelId":"gpt-6.2-sol","limit":5}'
 ```
+
+O volume informado é a soma do período, não uma chamada só. O custo usa a faixa-base de contexto:
+se cada chamada do exemplo passasse de 272 mil tokens de entrada, o GPT-6.2 Sol custaria US$ 5,50,
+e não US$ 3,00. A aba “Contexto & Custo” calcula essa faixa chamada a chamada.
+
+`results` e `cheapest` trazem só modelos de conversa (`category: "chat"`). Os que não conversam
+(`category: "structured_decision"`) vêm em `nonConversational`, e a economia entre categorias
+diferentes é `null`.
+
+#### IDs retirados
+
+Usar em `baselineModelId` um ID que saiu do catálogo retorna HTTP 400 (ou `isError` no MCP) com o
+motivo. Em REST, `details.code` é `model_retired`; para um ID que nunca existiu, é
+`model_not_found`. Não há alias: trocar o modelo em silêncio mudaria o custo sem avisar. Para
+migrar, escolha um ID de `GET /api/models`. Os IDs retirados e os motivos estão em
+`RETIRED_MODELS` (`js/pricing.js`) e em `docs/pricing-review-2027-01-02.md`.
 
 As rotas aplicam limite de corpo e um rate limit de melhor esforço por instância serverless,
 informado nos headers `RateLimit-*`. Em tráfego elevado, complemente essa proteção com o
@@ -185,7 +203,8 @@ A API não exige chave e só lê dados públicos versionados. Antes de divulgaç
 - `index.html` — estrutura da página
 - `css/style.css` — temas claro/escuro, responsividade e animações acessíveis
 - `assets/icons/` — favicons e ícone para dispositivos Apple
-- `assets/social/` — imagem usada nos cards de compartilhamento social
+- `assets/social/` — imagem dos cards de compartilhamento e criativo de divulgação
+- `docs/social/` — HTML de origem dessas imagens
 - `assets/logos/` — ícones locais dos provedores exibidos apenas para identificação
 - `assets/brand/` — símbolo e assinaturas horizontais da marca EconomIA para fundos claros e escuros
 - `js/pricing.js` — **tabela de preços** de cada modelo (US$ por 1M tokens de input/output)
@@ -213,44 +232,52 @@ Os provedores não oferecem uma API oficial única e estável para todos os pre�
 foi construído" acima). Cada modelo em `js/pricing.js` é um objeto:
 
 ```js
-{ id, provider, name, input, output, batchDiscount, note }
+{ id, provider, name, category, input, output, batchDiscount, promoUntil, note }
 ```
 
+- `category` (opcional): omitir em modelos de conversa. `"structured_decision"` separa os que não
+  conversam.
 - `input` / `output`: US$ por 1 milhão de tokens, sem desconto de cache.
 - `batchDiscount` (opcional, 0 a 1): desconto da Batch API do provedor, só quando publicado
   oficialmente (ex.: `0.5` = 50% off). Omitir quando o provedor não publica esse desconto.
+- `promoUntil` (opcional, `AAAA-MM-DD`): último dia de um preço promocional. `npm test` falha depois
+  dessa data, para que a promoção não expire em silêncio.
 - `note`: observação curta (contexto longo, cache, preço promocional etc.).
+
+Ao retirar um modelo, mova o ID para `RETIRED_MODELS` com a data e o motivo, para que a API e o
+MCP expliquem o erro a quem ainda o usa.
 
 Depois de uma revisão manual (inclusive as disparadas pela Issue automática), atualize
 `PRICING_META.updatedAt`, rode `npm run check` e finalize com `npm run accept:drift` para
 registrar a nova baseline. Fontes oficiais usadas na última
-atualização (23/09/2026):
+atualização (02/01/2027):
 
 - Anthropic (Claude): https://platform.claude.com/docs/en/about-claude/pricing
 - OpenAI: https://developers.openai.com/api/docs/pricing
-- Google Gemini: https://ai.google.dev/gemini-api/docs/pricing
+- Google Gemini: https://aistudio.google.com/docs/pricing
 - DeepSeek: https://api-docs.deepseek.com/quick_start/pricing/
-- xAI Grok: https://docs.x.ai/developers/pricing
-- Mistral: https://mistral.ai/pricing/api/
+- xAI Grok: https://docs.grok.com/developers/pricing
+- Mistral: https://docs.mistral.ai/inference/pricing
 - Moonshot AI (Kimi): https://platform.kimi.ai/docs/pricing/chat
 - Z.ai (GLM): https://docs.z.ai/guides/overview/pricing
 - Qwen: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-- MiniMax: https://platform.minimax.io/docs/guides/pricing-paygo.md
+- MiniMax: https://platform.minimax.io/docs/pricing/overview.md
 - Cohere: https://cohere.com/pricing
-- Perplexity: https://docs.perplexity.ai/getting-started/pricing
-- Tencent Hy: https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/
-- TypeSafe AI (Jev): https://typesafe.ai/blog/introducing-system-one-models-and-jev
+- Perplexity: https://docs.perplexity.ai/docs/agent-api/models.md
+- Tencent Hy: https://www.tencentcloud.com/document/product/1300/78937
+- TypeSafe AI (Jev): https://typesafe.ai/pricing
+
+Relatório da última conferência, modelo a modelo: `docs/pricing-review-2027-01-02.md`.
 
 ## O que a calculadora **não** modela (por simplicidade)
 
-- **Horário de pico da DeepSeek**: a comparação usa a tarifa de pico, mais conservadora.
-  As tarifas fora de pico aparecem na observação dos modelos, mas a troca por horário não é
-  aplicada automaticamente.
+- **Horário de pico da DeepSeek**: as tarifas de pico e fora de pico aparecem como linhas
+  separadas; a troca por horário não é aplicada automaticamente.
 - **Cache de prompt na comparação geral**: a aba “Comparar consumo” continua usando preço
   cheio. A aba “Contexto & Custo” modela cache para OpenAI, Anthropic e Google como cenário
   pré-chamada; armazenamento por hora e descontos contratuais continuam fora do total.
 - **Preços por contexto longo**: a aba de contexto aplica as faixas publicadas aos modelos
-  OpenAI GPT-5.6 e Gemini 3.1 Pro. A comparação geral e os demais provedores continuam usando
+  OpenAI, Claude Haiku 5.5 e Gemini 3.1 Pro. A comparação geral e os demais provedores continuam usando
   o preço-base.
 - **Diferenças de tokenização**: o mesmo texto pode gerar quantidades diferentes de tokens em
   modelos distintos. A comparação assume o mesmo volume informado em todos os modelos e deve

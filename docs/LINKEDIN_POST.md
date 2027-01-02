@@ -1,47 +1,70 @@
-# Post para lançamento no LinkedIn
+# Textos de divulgação
 
-## Texto principal
+Números conferidos em 02/01/2027. Se a tabela mudar, refaça a conta antes de publicar.
 
-Você sabe quanto a sua IA realmente custa antes da fatura chegar?
+## LinkedIn
 
-O preço por 1 milhão de tokens parece pequeno. O problema aparece quando agentes fazem várias chamadas, reenviam o histórico inteiro, carregam documentos e ferramentas a cada turno e geram tokens de raciocínio e saída. Uma diferença de centavos na tabela pode virar milhares de dólares em produção.
+Quanto custa rodar a mesma carga em modelos de IA diferentes?
 
-Foi por isso que criei o **EconomIA**, uma calculadora gratuita e aberta para comparar custos de APIs de inteligência artificial.
+Peguei um consumo de 382 milhões de tokens, em chamadas de tamanho comum, e comparei. No Tencent Hy4.1 flash dá cerca de US$ 51. No GPT-5.5 Pro, US$ 28.650. GPT-6.2 Sol e Claude Sonnet 5.6 empatam em cerca de US$ 1.681.
 
-Hoje ela reúne **46 modelos de 13 provedores**, incluindo OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral, Kimi, Qwen, MiniMax e Tencent.
+O tamanho da chamada muda a conta. Se todas passarem de 272 mil tokens de entrada, o GPT-6.2 Sol vai para cerca de US$ 2.789 e o Sonnet 5.6 continua igual.
 
-Com ela você pode:
+Isso não diz qual modelo é melhor. Diz quanto cada um custaria com o mesmo volume. Qualidade você precisa testar na sua tarefa.
 
-• informar tokens de entrada e saída — ou apenas o total;
-• comparar o mesmo consumo entre todos os modelos;
-• converter automaticamente de dólar para real;
-• simular Batch API nos provedores que oferecem desconto;
-• estimar o tamanho do contexto antes da chamada;
-• separar system prompt, histórico, documentos/RAG e ferramentas;
-• projetar o crescimento e o custo de uma conversa em até 100 turnos;
-• simular cache e faixas de contexto longo;
-• colar o objeto `usage` da API para comparar estimativa e consumo real.
+Fiz o EconomIA para essa conta. São 72 modelos de 14 provedores, com valores em dólar e em real. Também dá para simular Batch API e estimar quanto uma conversa longa custa com cache.
 
-No exemplo de 382 milhões de tokens disponível no site, o custo estimado vai de cerca de **US$ 59 a US$ 28,6 mil**, dependendo do modelo. Isso não quer dizer que os modelos entregam a mesma qualidade — e esse é justamente o ponto. Escolher bem exige olhar custo, capacidade, latência e qualidade para cada tarefa, não apenas usar o modelo mais caro em tudo.
+É grátis e não pede cadastro. O texto que você cola na aba de contexto fica no seu navegador.
 
-O cálculo acontece localmente no navegador, o texto usado na aba de contexto não é enviado ao EconomIA e o acesso é gratuito, sem cadastro. Os preços ficam versionados no GitHub, com fontes oficiais e monitoramento diário de mudanças.
+Revisei os preços em 2 de janeiro nas páginas oficiais, e o link de cada fonte está no site. Mesmo assim, confira com o provedor antes de fechar orçamento, porque preço de IA muda rápido.
 
-Teste aqui: https://economia-calculadora.vercel.app/
+https://economia-calculadora.vercel.app/
 
-Código-fonte: https://github.com/Gor0d/economIA
+Qual modelo você usa hoje, e como acompanha esse custo?
 
-O projeto também oferece API pública, OpenAPI e MCP para integração com ChatGPT, Claude e Codex.
+## Versão curta (X, WhatsApp, comunidades)
 
-Se fizer sentido para alguém do seu time, compartilhe. Feedback e contribuições são bem-vindos.
+Fiz uma calculadora grátis para comparar o custo de APIs de IA. São 72 modelos de 14 provedores, em dólar e em real, sem cadastro. Preços revisados em 02/01/2027 nas páginas oficiais. É estimativa, não fatura: https://economia-calculadora.vercel.app/
 
-#InteligenciaArtificial #IA #FinOps #APIs #DesenvolvimentoDeSoftware
+## Criativo comercial
 
-## Material para acompanhar o post
+Imagem: `assets/social/criativo-custo-ia.png` (1080x1350).
 
-- Imagem recomendada: `assets/social/og-image.png`.
-- Link: https://economia-calculadora.vercel.app/
-- Texto alternativo: “Banner do EconomIA, calculadora gratuita para comparar custos de tokens entre modelos de inteligência artificial.”
+> Quanto a sua IA custaria em outro modelo?
+>
+> Informe os tokens que você usou e compare o mesmo consumo em 71 modelos de conversa, em dólar ou em real. Os preços vêm das páginas oficiais e foram revisados em 02/01/2027.
+>
+> É uma estimativa, e custo não mede qualidade. Ajuda a decidir quais modelos vale a pena testar.
+>
+> Calcule grátis, sem cadastro: https://economia-calculadora.vercel.app/
 
-## Nota sobre o exemplo
+Texto alternativo: "Custo estimado do mesmo consumo de 382 milhões de tokens: Tencent Hy4.1 flash US$ 51, Gemini 3.8 Flash US$ 1.261, Claude Sonnet 5.6 e GPT-6.2 Sol US$ 1.681, GPT-5.5 Pro US$ 28.650."
 
-O intervalo de US$ 59,21 a US$ 28.650,00 usa o preset do site: 267,4 milhões de tokens de entrada e 114,6 milhões de saída, com preços Standard e sem cache. A comparação mantém o mesmo volume em todos os modelos e não afirma equivalência de qualidade ou capacidade.
+## Primeiro comentário (opcional)
+
+O código é público: https://github.com/Gor0d/economIA. Também tem API e MCP para consultar os preços direto do seu agente. Se achar um preço errado, abre uma issue com o link da fonte.
+
+## Imagem do link
+
+- Arquivo: `assets/social/og-image.png`
+- Texto alternativo: "Banner do EconomIA, calculadora gratuita para comparar custos de tokens entre modelos de inteligência artificial."
+
+## De onde saem os números
+
+Preset do site: 267,4 milhões de tokens de entrada e 114,6 milhões de saída, preço padrão, sem cache e sem Batch.
+
+| Modelo | Faixa-base | Todas as chamadas acima do limite |
+| --- | --- | --- |
+| Tencent Hy4.1 flash | US$ 50,92 | US$ 50,92 (sem segunda faixa) |
+| Gemini 3.8 Flash | US$ 1.260,60 | US$ 1.260,60 (sem segunda faixa) |
+| Claude Sonnet 5.6 | US$ 1.680,80 | US$ 1.680,80 (sem segunda faixa) |
+| GPT-6.2 Sol | US$ 1.680,80 | US$ 2.788,60 |
+| GPT-5.5 Pro | US$ 28.650,00 | US$ 46.986,00 |
+
+As imagens são geradas de `docs/social/*.html`. Se um preço mudar, atualize o HTML e exporte de novo.
+
+O site mostra a faixa-base. Os testes do projeto refazem essas contas a partir da tabela de preços.
+
+O Jev não entra na comparação: é um modelo de decisão estruturada, não conversa e fica em categoria própria no site. O catálogo tem 72 modelos, 71 deles de conversa.
+
+Não diga "código aberto": o repositório é público, mas não tem arquivo de licença.
