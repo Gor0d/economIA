@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "EconomIA Price Comparison API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Compara custos de tokens entre modelos de IA com uma tabela versionada, fontes oficiais e data de revisão. API pública, sem autenticação; há limitação de uso por instância."
   },
   "servers": [{ "url": "https://economia-calculadora.vercel.app" }],
@@ -33,7 +33,7 @@
           } }
         },
         "responses": {
-          "200": { "description": "Comparação ordenada pelo menor custo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ComparisonResponse" } } } },
+          "200": { "description": "Modelos de conversa ordenados pelo menor custo; os demais vêm em nonConversational", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ComparisonResponse" } } } },
           "400": { "$ref": "#/components/responses/BadRequest" },
           "413": { "description": "Corpo da requisição muito grande", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
           "429": { "$ref": "#/components/responses/RateLimited" }
@@ -43,7 +43,7 @@
   },
   "components": {
     "responses": {
-      "BadRequest": { "description": "Entrada inválida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "BadRequest": { "description": "Entrada inválida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": { "modelRetired": { "summary": "ID retirado do catálogo", "value": { "error": "baselineModelId \"gpt-5\" saiu do catálogo em 02/01/2027: desligado pela OpenAI em 11/12/2026. Não há substituto automático; escolha outro ID.", "details": { "code": "model_retired", "retiredModel": { "id": "gpt-5", "provider": "OpenAI", "removedAt": "2027-01-02", "reason": "desligado pela OpenAI em 11/12/2026" }, "validModelIds": ["gpt-6.2-sol"] } } } } } } },
       "RateLimited": { "description": "Limite temporário excedido", "headers": { "Retry-After": { "schema": { "type": "integer" } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
     },
     "schemas": {
@@ -53,38 +53,45 @@
         "properties": {
           "inputTokens": { "type": "number", "minimum": 0, "maximum": 1000000000000 },
           "outputTokens": { "type": "number", "minimum": 0, "maximum": 1000000000000 },
-          "baselineModelId": { "type": "string" },
+          "baselineModelId": { "type": "string", "description": "ID de GET /api/models. IDs retirados do catálogo retornam 400 com details.code = model_retired e o motivo; não há alias automático" },
           "batch": { "type": "boolean", "default": false },
           "provider": { "type": "string", "description": "Retorna somente modelos deste provedor" },
-          "limit": { "type": "integer", "minimum": 1, "maximum": 72, "description": "Limita resultados após ordenar por custo" }
+          "limit": { "type": "integer", "minimum": 1, "maximum": 72, "description": "Limita os itens de results após ordenar por custo; não afeta nonConversational" }
         },
         "additionalProperties": false
       },
+      "ModelCategory": {
+        "type": "string",
+        "enum": ["chat", "structured_decision"],
+        "description": "chat: modelo de conversa. structured_decision: modelo que não conversa e não concorre a menor custo"
+      },
       "ComparisonResult": {
         "type": "object",
-        "required": ["modelId", "provider", "model", "costUsd", "inputUsdPerMillion", "outputUsdPerMillion", "batchApplied"],
+        "required": ["modelId", "provider", "model", "category", "costUsd", "inputUsdPerMillion", "outputUsdPerMillion", "batchApplied"],
         "properties": {
           "modelId": { "type": "string" },
           "provider": { "type": "string" },
           "model": { "type": "string" },
+          "category": { "$ref": "#/components/schemas/ModelCategory" },
           "costUsd": { "type": "number" },
           "inputUsdPerMillion": { "type": "number" },
           "outputUsdPerMillion": { "type": "number" },
           "batchApplied": { "type": "boolean" },
           "differenceFromBaselineUsd": { "type": ["number", "null"] },
-          "savingsVsBaselinePercent": { "type": ["number", "null"] },
+          "savingsVsBaselinePercent": { "type": ["number", "null"], "description": "Nulo sem baseline ou quando o baseline é de outra categoria" },
           "note": { "type": ["string", "null"] }
         }
       },
       "ComparisonResponse": {
         "type": "object",
-        "required": ["input", "pricing", "cheapest", "results", "disclaimer"],
+        "required": ["input", "pricing", "cheapest", "results", "nonConversational", "disclaimer"],
         "properties": {
           "input": { "type": "object" },
           "pricing": { "type": "object" },
-          "cheapest": { "oneOf": [{ "$ref": "#/components/schemas/ComparisonResult" }, { "type": "null" }] },
+          "cheapest": { "description": "Modelo de conversa mais barato", "oneOf": [{ "$ref": "#/components/schemas/ComparisonResult" }, { "type": "null" }] },
           "baseline": { "type": ["object", "null"] },
-          "results": { "type": "array", "items": { "$ref": "#/components/schemas/ComparisonResult" } },
+          "results": { "type": "array", "description": "Somente modelos de conversa", "items": { "$ref": "#/components/schemas/ComparisonResult" } },
+          "nonConversational": { "type": "array", "description": "Modelos que não conversam, fora do ranking", "items": { "$ref": "#/components/schemas/ComparisonResult" } },
           "disclaimer": { "type": "string" }
         }
       },

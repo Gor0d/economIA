@@ -46,9 +46,12 @@ const {
   effectiveRates,
   formatMoney,
   formatNumber,
+  formatPercent,
   hasBatchDiscount,
+  isConversational,
   isValidExchangeRate,
   MAX_TOKENS_PER_SCENARIO,
+  modelCategory,
   parseTokenValue,
   splitTokenTotal,
 } = CalculatorCore;
@@ -62,6 +65,7 @@ const EXCHANGE_RATE_URL = "https://api.frankfurter.dev/v2/rate/USD/BRL";
 let usageMode = "detailed";
 let pricingMode = "standard";
 let lastComparison = null;
+let retiredModelNotice = "";
 
 const PROVIDER_LOGOS = {
   OpenAI: "assets/logos/openai.svg",
@@ -109,7 +113,7 @@ function populateModelSelect() {
     for (const model of models) {
       const option = document.createElement("option");
       option.value = model.id;
-      option.textContent = `${model.name} · US$ ${model.input}/${model.output} por 1M`;
+      option.textContent = `${model.name}${isConversational(model) ? "" : " (não conversa)"} · US$ ${model.input}/${model.output} por 1M`;
       group.appendChild(option);
     }
     els.modelUsed.appendChild(group);
@@ -133,8 +137,12 @@ function loadPrefs() {
     const prefs = JSON.parse(raw);
     if (prefs.currency) els.currency.value = prefs.currency;
     if (prefs.rate) els.rate.value = prefs.rate;
-    // Um modelo salvo pode ter saído da tabela (aposentado); nesse caso fica o padrão.
-    if (PRICING.some((model) => model.id === prefs.modelUsed)) els.modelUsed.value = prefs.modelUsed;
+    // Um modelo salvo pode ter saído da tabela (aposentado); nesse caso fica o padrão, com aviso.
+    if (PRICING.some((model) => model.id === prefs.modelUsed)) {
+      els.modelUsed.value = prefs.modelUsed;
+    } else if (Object.hasOwn(RETIRED_MODELS, prefs.modelUsed)) {
+      retiredModelNotice = `O modelo que você usava (${prefs.modelUsed}) saiu da tabela: ${RETIRED_MODELS[prefs.modelUsed].reason}. Escolha outro para comparar. `;
+    }
     if (prefs.inputTokens) els.inputTokens.value = prefs.inputTokens;
     if (prefs.outputTokens) els.outputTokens.value = prefs.outputTokens;
     if (prefs.outputShare) els.outputShare.value = prefs.outputShare;
@@ -329,7 +337,8 @@ function formatUnitPrice(value) {
 }
 
 function renderSummary({ usedModel, usedCost, rows, inputTokens, outputTokens, currency, toDisplay }) {
-  const cheapestAlternative = rows.find(({ model }) => model.id !== usedModel.id);
+  const comparableRows = rows.filter(({ comparable }) => comparable);
+  const cheapestAlternative = comparableRows.find(({ model }) => model.id !== usedModel.id);
   const savings = cheapestAlternative ? usedCost - cheapestAlternative.cost : 0;
   const savingsPct = usedCost > 0 && savings > 0 ? (savings / usedCost) * 100 : 0;
   const totalTokens = inputTokens + outputTokens;
@@ -338,10 +347,17 @@ function renderSummary({ usedModel, usedCost, rows, inputTokens, outputTokens, c
   const costSizeClass = costLength >= 15 ? "is-extra-long" : costLength >= 11 ? "is-long" : "";
 
   let bestOption;
-  if (cheapestAlternative && savings > 0) {
+  if (!isConversational(usedModel)) {
     bestOption = `
       <div class="best-option">
-        <div class="best-option-label"><span>Maior economia possível</span><span>−${savingsPct.toFixed(0)}%</span></div>
+        <div class="best-option-label"><span>Categoria própria</span></div>
+        <strong>Não é um modelo de conversa</strong>
+        <p>Ele toma decisões estruturadas, então não calculamos economia em relação aos modelos de conversa.</p>
+      </div>`;
+  } else if (cheapestAlternative && savings > 0) {
+    bestOption = `
+      <div class="best-option">
+        <div class="best-option-label"><span>Maior economia possível</span><span>−${formatPercent(savingsPct)}</span></div>
         <strong>${cheapestAlternative.model.name}</strong>
         <p>Economia estimada de ${formatMoney(toDisplay(savings), currency)}</p>
       </div>`;
@@ -367,7 +383,7 @@ function renderSummary({ usedModel, usedCost, rows, inputTokens, outputTokens, c
       ${bestOption}
       <div class="summary-stats">
         <div class="summary-stat"><span>Volume total</span><strong>${formatNumber(totalTokens)}</strong></div>
-        <div class="summary-stat"><span>Modelos comparados</span><strong>${rows.length}</strong></div>
+        <div class="summary-stat"><span>Modelos comparados</span><strong>${comparableRows.length}</strong></div>
       </div>
     </div>`;
 }
@@ -383,19 +399,23 @@ function renderRows(rows, { usedModel, usedCost, currency, toDisplay, batch }) {
   els.resultCount.textContent = `${filteredRows.length} ${filteredRows.length === 1 ? "modelo" : "modelos"}`;
   els.noResults.hidden = filteredRows.length !== 0;
 
+  const firstOther = filteredRows.find(({ model }) => !isConversational(model));
+
   els.results.innerHTML = filteredRows
-    .map(({ model, cost, diff, diffPct, rank }) => {
+    .map(({ model, cost, diff, diffPct, rank, comparable }) => {
       const isUsed = model.id === usedModel.id;
       const isBest = rank === 1;
       let diffLabel = "Mesmo custo";
       let diffClass = "same-cost";
 
-      if (!isUsed && diff < 0) {
+      if (!comparable) {
+        diffLabel = "Outra categoria, sem comparação";
+      } else if (!isUsed && diff < 0) {
         diffClass = "diff-good";
-        diffLabel = `↓ Economiza ${formatMoney(toDisplay(-diff), currency)} · ${Math.abs(diffPct).toFixed(0)}%`;
+        diffLabel = `↓ Economiza ${formatMoney(toDisplay(-diff), currency)} · ${formatPercent(diffPct)}`;
       } else if (!isUsed && diff > 0) {
         diffClass = "diff-bad";
-        diffLabel = `↑ Custa ${formatMoney(toDisplay(diff), currency)} a mais · ${diffPct.toFixed(0)}%`;
+        diffLabel = `↑ Custa ${formatMoney(toDisplay(diff), currency)} a mais · ${formatPercent(diffPct)}`;
       }
 
       const rates = effectiveRates(model, { batch });
@@ -405,9 +425,16 @@ function renderRows(rows, { usedModel, usedCost, currency, toDisplay, batch }) {
           : " · Sem Batch API (preço padrão)"
         : "";
 
-      return `
-        <tr class="${isUsed ? "row-used" : ""}" style="--row-delay: ${Math.min(rank, 12) * 24}ms">
-          <td class="rank-cell"><span class="rank-number ${isBest ? "best" : ""}">${rank}</span></td>
+      const categoryHeading = model === firstOther?.model
+        ? `
+        <tr class="category-row">
+          <td colspan="5"><strong>Não conversacionais</strong> Modelos de decisão estruturada, fora do ranking de menor custo.</td>
+        </tr>`
+        : "";
+
+      return `${categoryHeading}
+        <tr class="${isUsed ? "row-used" : ""}" style="--row-delay: ${Math.min(rank ?? 12, 12) * 24}ms">
+          <td class="rank-cell"><span class="rank-number ${isBest ? "best" : ""}">${rank ?? "–"}</span></td>
           <td class="model-cell">
             <div class="model-line">
               <span class="provider-mark ${providerClass(model.provider)}">${providerLogo(model.provider)}</span>
@@ -478,22 +505,25 @@ function render() {
     const cost = calcCost(model, inputTokens, outputTokens, { batch });
     const diff = cost - usedCost;
     const diffPct = usedCost > 0 ? (diff / usedCost) * 100 : 0;
-    return { model, cost, diff, diffPct };
+    return { model, cost, diff, diffPct, comparable: modelCategory(model) === modelCategory(usedModel) };
   })
-    .sort((a, b) => a.cost - b.cost)
-    .map((row, index) => ({ ...row, rank: index + 1 }));
+    // Modelos de conversa primeiro; os demais ficam no fim, sem posição no ranking.
+    .sort((a, b) => Number(isConversational(b.model)) - Number(isConversational(a.model)) || a.cost - b.cost)
+    .map((row, index) => ({ ...row, rank: isConversational(row.model) ? index + 1 : null }));
 
   renderSummary({ usedModel, usedCost, rows, inputTokens, outputTokens, currency, toDisplay });
   renderRows(rows, { usedModel, usedCost, currency, toDisplay, batch });
   lastComparison = { usedModel, usedCost, rows, inputTokens, outputTokens, currency, toDisplay, batch };
 
+  let footnote;
   if (batch && !hasBatchDiscount(usedModel)) {
-    els.summaryFootnoteText.textContent = `${usedModel.name} não publica desconto de Batch API. O custo acima usa o preço padrão. O modo Batch só reduz o preço dos modelos com essa opção documentada.`;
+    footnote = `${usedModel.name} não publica desconto de Batch API. O custo acima usa o preço padrão. O modo Batch só reduz o preço dos modelos com essa opção documentada.`;
   } else if (batch) {
-    els.summaryFootnoteText.textContent = "Estimativa com desconto de Batch API aplicado nos modelos que o publicam; demais seguem o preço padrão. Sem cache ou contexto longo.";
+    footnote = "Estimativa com desconto de Batch API aplicado nos modelos que o publicam; demais seguem o preço padrão. Sem cache ou contexto longo.";
   } else {
-    els.summaryFootnoteText.textContent = "Estimativa padrão, sem cache ou contexto longo.";
+    footnote = "Estimativa padrão, sem cache ou contexto longo. Prompts grandes custam mais em alguns modelos.";
   }
+  els.summaryFootnoteText.textContent = `${retiredModelNotice}${footnote}`;
 
   savePrefs();
 }
@@ -503,6 +533,7 @@ function loadPreset() {
   els.inputTokens.value = "267400000";
   els.outputTokens.value = "114600000";
   els.modelUsed.value = "deepseek-v4-flash";
+  retiredModelNotice = "";
   syncTotalFromDetailed();
   render();
 }
@@ -581,8 +612,8 @@ function exportComparisonCsv() {
   const { rows, inputTokens, outputTokens, currency, toDisplay, batch } = lastComparison;
   const escapeCsv = (value) => `"${String(value).replace(/"/g, '""')}"`;
   const lines = [
-    ["posição", "provedor", "modelo", "tokens_entrada", "tokens_saida", "moeda", "custo", "batch"],
-    ...rows.map((row) => [row.rank, row.model.provider, row.model.name, inputTokens, outputTokens, currency, toDisplay(row.cost), batch && hasBatchDiscount(row.model)]),
+    ["posição", "provedor", "modelo", "tokens_entrada", "tokens_saida", "moeda", "custo", "batch", "categoria"],
+    ...rows.map((row) => [row.rank ?? "", row.model.provider, row.model.name, inputTokens, outputTokens, currency, toDisplay(row.cost), batch && hasBatchDiscount(row.model), modelCategory(row.model)]),
   ];
   const csv = `\uFEFF${lines.map((line) => line.map(escapeCsv).join(",")).join("\n")}`;
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -617,7 +648,10 @@ els.outputShare.addEventListener("input", () => {
   syncDetailedFromTotal();
   render();
 });
-els.modelUsed.addEventListener("input", render);
+els.modelUsed.addEventListener("input", () => {
+  retiredModelNotice = "";
+  render();
+});
 els.modelSearch.addEventListener("input", render);
 els.providerFilter.addEventListener("input", render);
 els.currency.addEventListener("input", render);

@@ -9,10 +9,12 @@ const { PRICING } = require("../js/pricing.js");
 const { guardRequest } = require("./_http.js");
 
 const nullableNumber = z.number().nullable();
+const categorySchema = z.enum(["chat", "structured_decision"]);
 const priceResultSchema = z.object({
   modelId: z.string(),
   provider: z.string(),
   model: z.string(),
+  category: categorySchema,
   costUsd: z.number(),
   inputUsdPerMillion: z.number(),
   outputUsdPerMillion: z.number(),
@@ -42,9 +44,11 @@ export const compareOutputSchema = z.object({
     modelId: z.string(),
     provider: z.string(),
     model: z.string(),
+    category: categorySchema,
     costUsd: z.number(),
   }).nullable(),
   results: z.array(priceResultSchema),
+  nonConversational: z.array(priceResultSchema),
   disclaimer: z.string(),
 });
 
@@ -52,6 +56,7 @@ const catalogModelSchema = z.object({
   id: z.string(),
   provider: z.string(),
   name: z.string(),
+  category: categorySchema,
   input: z.number(),
   output: z.number(),
   batchDiscount: z.number().optional(),
@@ -70,14 +75,14 @@ function buildServer() {
   const server = new McpServer({ name: "economia-price-comparator", version: "1.0.0" });
   server.registerTool("compare_ai_model_prices", {
     title: "Comparar preços de modelos de IA",
-    description: "Compara o custo estimado do mesmo consumo de tokens entre modelos e provedores de IA. Use quando o usuário perguntar qual modelo custa menos ou quanto economizaria.",
+    description: "Compara o custo estimado do mesmo consumo de tokens entre modelos e provedores de IA. Use quando o usuário perguntar qual modelo custa menos ou quanto economizaria. results e cheapest só trazem modelos de conversa; os que não conversam vêm em nonConversational e não devem ser sugeridos como alternativa mais barata.",
     inputSchema: z.object({
       inputTokens: z.number().nonnegative().max(1e12).describe("Tokens de entrada"),
       outputTokens: z.number().nonnegative().max(1e12).describe("Tokens de saída"),
       baselineModelId: z.string().optional().describe("ID opcional do modelo usado para calcular economia"),
       batch: z.boolean().optional().default(false).describe("Aplicar Batch API quando disponível"),
       provider: z.string().optional().describe("Filtrar por um provedor, como OpenAI ou Anthropic"),
-      limit: z.number().int().min(1).max(PRICING.length).optional().describe("Limitar a quantidade de resultados para reduzir a resposta"),
+      limit: z.number().int().min(1).max(PRICING.length).optional().describe("Limitar a quantidade de itens em results para reduzir a resposta"),
     }),
     outputSchema: compareOutputSchema,
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -86,12 +91,13 @@ function buildServer() {
       const result = comparePrices(args);
       return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
     } catch (error) {
-      return { isError: true, content: [{ type: "text", text: error.message }] };
+      const hint = error.details?.validModelIds ? " Use list_ai_models para ver os IDs válidos." : "";
+      return { isError: true, content: [{ type: "text", text: `${error.message}${hint}` }] };
     }
   });
   server.registerTool("list_ai_models", {
     title: "Listar modelos e preços",
-    description: "Lista os modelos disponíveis, preços por milhão de tokens e data de revisão.",
+    description: "Lista os modelos disponíveis, categoria (chat ou structured_decision), preços por milhão de tokens e data de revisão.",
     inputSchema: z.object({ provider: z.string().optional() }),
     outputSchema: modelsOutputSchema,
     annotations: { readOnlyHint: true, openWorldHint: false },

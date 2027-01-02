@@ -1061,6 +1061,18 @@ tbody tr:hover {
   font-size: 0.67rem;
 }
 
+.category-row td {
+  padding-top: 22px;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
+.category-row strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
 .badge,
 .best-badge {
   display: inline-block;
@@ -2201,6 +2213,13 @@ footer a {
 
   .model-line > div {
     min-width: 0;
+  }
+
+  tbody .category-row {
+    display: block;
+    padding: 14px 4px 2px;
+    border: 0;
+    background: none;
   }
 
   .model-provider {

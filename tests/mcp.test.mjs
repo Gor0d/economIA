@@ -25,5 +25,5 @@ test("schema MCP aceita o catálogo completo e filtrado", () => {
 
 test("limite aceito pela API acompanha o tamanho do catálogo", () => {
   const result = comparePrices({ inputTokens: 1, outputTokens: 1, limit: PRICING.length });
-  assert.equal(result.results.length, PRICING.length);
+  assert.equal(result.results.length + result.nonConversational.length, PRICING.length);
 });

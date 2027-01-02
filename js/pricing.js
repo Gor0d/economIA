@@ -13,6 +13,8 @@
  *                   quando o provedor não publica desconto de Batch.
  * `promoUntil`    = último dia (AAAA-MM-DD) de um preço promocional; `npm test` falha
  *                   depois dessa data, para a promoção não expirar em silêncio.
+ * `category`      = omitir em modelos de conversa. "structured_decision" marca modelos que não
+ *                   conversam: eles aparecem à parte e nunca como "menor custo".
  * `note`          = observação curta (contexto longo, cache, preço promocional, etc.)
  */
 
@@ -145,9 +147,41 @@ const PRICING = [
   { id: "tencent-hy4-flash", provider: "Tencent", name: "Tencent Hy4.1 flash", input: 0.07, output: 0.281, note: "Cache hit: US$ 0,003 por 1M tokens de input" },
 
   // ---- TypeSafe AI (Jev) ----
-  { id: "jev", provider: "TypeSafe AI", name: "Jev", input: 0.042, output: 0, note: "Modelo de decisão estruturada (não conversacional); tokens de saída gratuitos" },
+  { id: "jev", provider: "TypeSafe AI", name: "Jev", category: "structured_decision", input: 0.042, output: 0, note: "Modelo de decisão estruturada (não conversacional); tokens de saída gratuitos" },
 ];
 
+/*
+ * IDs que já estiveram na tabela e saíram. Servem só para explicar o erro a quem ainda os usa:
+ * não são aliases, porque trocar o modelo em silêncio mudaria o custo sem avisar.
+ * Motivos e fontes: docs/pricing-review-2027-01-02.md.
+ */
+const RETIRED_REASONS = {
+  openai: "desligado pela OpenAI em 11/12/2026",
+  google: "o Google não atende mais este ID com o modelo original e redireciona para outro",
+  xai: "encerrado pela xAI em 19/11/2026",
+  mistral: "descontinuado pela Mistral em 31/10/2026 e sem preço publicado; sai do ar em 30/04/2027",
+  moonshot: "fechado a novos usuários pela Moonshot AI, com retirada anunciada para o fim de dezembro de 2026",
+  perplexity: "a Perplexity encerrou a Chat Completions dos modelos Sonar em 27/09/2026",
+  tencent: "a Tencent substituiu o preview pelo Hy4, que tem outro preço",
+};
+
+const RETIRED_MODELS = {
+  "gpt-5": { provider: "OpenAI", removedAt: "2027-01-02", reason: RETIRED_REASONS.openai },
+  "gpt-5-nano": { provider: "OpenAI", removedAt: "2027-01-02", reason: RETIRED_REASONS.openai },
+  "gemini-3.7-flash": { provider: "Google", removedAt: "2027-01-02", reason: RETIRED_REASONS.google },
+  "gemini-3.5-flash": { provider: "Google", removedAt: "2027-01-02", reason: RETIRED_REASONS.google },
+  "gemini-2.5-pro": { provider: "Google", removedAt: "2027-01-02", reason: RETIRED_REASONS.google },
+  "gemini-2.5-flash": { provider: "Google", removedAt: "2027-01-02", reason: RETIRED_REASONS.google },
+  "grok-build-0.1": { provider: "xAI", removedAt: "2027-01-02", reason: RETIRED_REASONS.xai },
+  "mistral-medium-3.5": { provider: "Mistral", removedAt: "2027-01-02", reason: RETIRED_REASONS.mistral },
+  "mistral-large-3": { provider: "Mistral", removedAt: "2027-01-02", reason: RETIRED_REASONS.mistral },
+  "kimi-k2.7-code": { provider: "Moonshot AI", removedAt: "2027-01-02", reason: RETIRED_REASONS.moonshot },
+  "kimi-k2.7-code-highspeed": { provider: "Moonshot AI", removedAt: "2027-01-02", reason: RETIRED_REASONS.moonshot },
+  "kimi-k2.6": { provider: "Moonshot AI", removedAt: "2027-01-02", reason: RETIRED_REASONS.moonshot },
+  "perplexity-sonar-pro": { provider: "Perplexity", removedAt: "2027-01-02", reason: RETIRED_REASONS.perplexity },
+  "tencent-hy4-preview": { provider: "Tencent", removedAt: "2027-01-02", reason: RETIRED_REASONS.tencent },
+};
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { PRICING, PRICING_META };
+  module.exports = { PRICING, PRICING_META, RETIRED_MODELS };
 }

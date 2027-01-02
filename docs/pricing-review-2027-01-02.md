@@ -2,7 +2,9 @@
 
 Os 72 modelos de 14 provedores foram conferidos nas páginas oficiais em 02/01/2027. Dos 58 modelos que estavam na tabela, 32 foram confirmados sem mudança, 12 tiveram preço ou Batch corrigido e 14 saíram. Outros 28 entraram.
 
-Todos os valores são em US$ por 1 milhão de tokens, no preço padrão, sem cache.
+Desses 72, 71 são modelos de conversa. O Jev não conversa, fica em categoria própria e não entra no menor custo.
+
+Todos os valores são em US$ por 1 milhão de tokens, no preço padrão da faixa-base de contexto, sem cache.
 
 ## Como foi feito
 
@@ -210,11 +212,11 @@ Fonte: https://typesafe.ai/pricing
 | --- | --- | --- | --- | --- |
 | Jev | `jev` | 0,042 / 0 | não | Confirmado |
 
-A promoção de lançamento de 50% do modelo 1.16 terminou em 31/12/2026. O Jev não mudou.
+A promoção de lançamento de 50% do modelo 1.16 terminou em 31/12/2026. O Jev não mudou. Ele é um modelo de decisão estruturada, com saída gratuita, e por isso não é comparado com modelos de conversa.
 
 ## Modelos retirados
 
-Quem chamar a API ou o MCP com um destes IDs em `baselineModelId` passa a receber erro de modelo não encontrado.
+Quem chamar a API ou o MCP com um destes IDs em `baselineModelId` passa a receber um erro que informa a retirada e o motivo (`details.code: "model_retired"` na API). Não criamos aliases, porque o substituto tem outro preço ou não foi definido pelo provedor.
 
 | ID | Provedor | Motivo |
 | --- | --- | --- |
@@ -225,6 +227,20 @@ Quem chamar a API ou o MCP com um destes IDs em `baselineModelId` passa a recebe
 | `kimi-k2.6`, `kimi-k2.7-code`, `kimi-k2.7-code-highspeed` | Moonshot AI | Fechados a novos usuários, com retirada anunciada para o fim de dezembro de 2026. A página ainda mostra preços; o desligamento efetivo não foi confirmado |
 | `perplexity-sonar-pro` | Perplexity | A Chat Completions dos modelos Sonar terminou em 27/09/2026 |
 | `tencent-hy4-preview` | Tencent | Substituído pelo Hy4 |
+
+## Faixas de contexto
+
+A tabela acima usa a faixa-base. Nestes modelos, a chamada inteira muda de preço quando o prompt passa do limite:
+
+| Modelos | Limite por chamada | Acima do limite |
+| --- | --- | --- |
+| Todos os da OpenAI | 272 mil tokens | Entrada 2×, saída 1,5× |
+| Claude Haiku 5.5 | 100 mil tokens | Entrada e saída 5× |
+| Gemini 3.1 Pro Preview | 200 mil tokens | Entrada 2×, saída 1,5× |
+| Grok 4.7, 4.6, 4.5 e 4.3 | a partir de 200 mil tokens | Entrada e saída 2× |
+| MiniMax M3 Standard e Priority | 512 mil tokens | Entrada e saída 2× |
+
+O exemplo de 382 milhões de tokens do site soma muitas chamadas. Com todas acima do limite, GPT-6.2 Sol sairia de US$ 1.680,80 para US$ 2.788,60 e GPT-5.5 Pro de US$ 28.650 para US$ 46.986. Claude Sonnet 5.6 e Tencent Hy4.1 flash não têm segunda faixa e não mudam.
 
 ## Próximas datas
 

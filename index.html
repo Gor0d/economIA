@@ -190,7 +190,7 @@
         <div id="emptyState" class="empty-state" hidden></div>
         <div id="summaryFootnote" class="summary-footnote">
           <span aria-hidden="true">i</span>
-          <span id="summaryFootnoteText">Estimativa padrão, sem cache ou contexto longo.</span>
+          <span id="summaryFootnoteText">Estimativa padrão, sem cache ou contexto longo. Prompts grandes custam mais em alguns modelos.</span>
         </div>
       </aside>
     </section>
@@ -200,7 +200,7 @@
         <div>
           <span class="step-kicker">Comparação completa</span>
           <h2 id="resultsTitle">Ranking de custo</h2>
-          <p>Do modelo mais econômico ao mais caro para o mesmo volume.</p>
+          <p>Do modelo de conversa mais econômico ao mais caro para o mesmo volume.</p>
         </div>
         <span id="resultCount" class="result-count">72 modelos</span>
       </div>
@@ -241,7 +241,7 @@
     <details class="methodology">
       <summary>Como chegamos a esta estimativa?</summary>
       <div>
-        <p>Multiplicamos seus tokens de entrada e saída pelos preços públicos de cada provedor. A comparação mantém o mesmo volume em todos os modelos; tokenizadores diferentes podem alterar o consumo real.</p>
+        <p>Multiplicamos seus tokens de entrada e saída pelos preços públicos de cada provedor. A comparação mantém o mesmo volume em todos os modelos; tokenizadores diferentes podem alterar o consumo real. Modelos que não conversam, como o Jev, ficam em uma categoria própria no fim da lista e não entram no menor custo.</p>
         <p>O modo Batch aplica o desconto oficial só nos modelos cuja Batch API é documentada publicamente pelo provedor: 50% em OpenAI, Anthropic, Google, Mistral e Qwen3.8 Max; 40% em Kimi K3 e K3.1 Pro; 20% no Grok; os demais mantêm o preço padrão nesse modo. Esta comparação geral ainda não inclui cache, volume nem faixas de contexto longo; use a aba “Contexto &amp; Custo” para simular cache e contexto.</p>
       </div>
     </details>

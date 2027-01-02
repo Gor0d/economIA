@@ -77,3 +77,16 @@ test("nao usa casas decimais extras quando 2 casas ja sao suficientes", () => {
   assert.equal(formatMoney(8.2949, "BRL"), "R$ 8,29");
   assert.equal(formatMoney(1, "USD"), "$1.00");
 });
+
+test("percentual não arredonda para 100% nem 0% o que não é total nem nulo", () => {
+  const { formatPercent } = require("../js/calculator.js");
+  assert.equal(formatPercent(99.82), "99,8%");
+  assert.equal(formatPercent(99.96), "99,9%");
+  assert.equal(formatPercent(99.9999), "99,9%");
+  assert.equal(formatPercent(100), "100%");
+  assert.equal(formatPercent(99), "99%");
+  assert.equal(formatPercent(98.6), "99%");
+  assert.equal(formatPercent(-0.3), "<1%");
+  assert.equal(formatPercent(0), "0%");
+  assert.equal(formatPercent(1605.2), "1605%");
+});

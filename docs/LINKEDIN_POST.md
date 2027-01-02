@@ -6,7 +6,9 @@ Números conferidos em 02/01/2027. Se a tabela mudar, refaça a conta antes de p
 
 Quanto custa rodar a mesma carga em modelos de IA diferentes?
 
-Peguei um consumo de 382 milhões de tokens e comparei. No Tencent Hy4.1 flash dá cerca de US$ 51. No GPT-5.5 Pro, US$ 28.650. GPT-6.2 Sol e Claude Sonnet 5.6 empatam em cerca de US$ 1.681.
+Peguei um consumo de 382 milhões de tokens, em chamadas de tamanho comum, e comparei. No Tencent Hy4.1 flash dá cerca de US$ 51. No GPT-5.5 Pro, US$ 28.650. GPT-6.2 Sol e Claude Sonnet 5.6 empatam em cerca de US$ 1.681.
+
+O tamanho da chamada muda a conta. Se todas passarem de 272 mil tokens de entrada, o GPT-6.2 Sol vai para cerca de US$ 2.789 e o Sonnet 5.6 continua igual.
 
 Isso não diz qual modelo é melhor. Diz quanto cada um custaria com o mesmo volume. Qualidade você precisa testar na sua tarefa.
 
@@ -37,12 +39,15 @@ O código é público: https://github.com/Gor0d/economIA. Também tem API e MCP 
 
 Preset do site: 267,4 milhões de tokens de entrada e 114,6 milhões de saída, preço padrão, sem cache e sem Batch.
 
-| Modelo | Custo |
-| --- | --- |
-| Tencent Hy4.1 flash | US$ 50,92 |
-| GPT-6.2 Sol e Claude Sonnet 5.6 | US$ 1.680,80 |
-| GPT-5.5 Pro | US$ 28.650,00 |
+| Modelo | Faixa-base | Todas as chamadas acima do limite |
+| --- | --- | --- |
+| Tencent Hy4.1 flash | US$ 50,92 | US$ 50,92 (sem segunda faixa) |
+| Claude Sonnet 5.6 | US$ 1.680,80 | US$ 1.680,80 (sem segunda faixa) |
+| GPT-6.2 Sol | US$ 1.680,80 | US$ 2.788,60 |
+| GPT-5.5 Pro | US$ 28.650,00 | US$ 46.986,00 |
 
-O primeiro lugar no ranking do site é o Jev, com US$ 11,23. Ele ficou fora do texto porque é um modelo de decisão estruturada e não conversa, então não seria uma comparação justa. O cálculo também ignora as faixas de contexto longo, que encarecem prompts muito grandes em alguns modelos.
+O site mostra a faixa-base. Os testes do projeto refazem essas contas a partir da tabela de preços.
+
+O Jev não entra na comparação: é um modelo de decisão estruturada, não conversa e fica em categoria própria no site. O catálogo tem 72 modelos, 71 deles de conversa.
 
 Não diga "código aberto": o repositório é público, mas não tem arquivo de licença.

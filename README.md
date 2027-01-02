@@ -12,7 +12,8 @@ calculadora mostra o custo com todos os modelos cadastrados — hoje **72 modelo
 provedores** (Anthropic, OpenAI, Google, DeepSeek, xAI, Mistral, Moonshot AI, Z.ai,
 Qwen, MiniMax, Cohere, Perplexity, Tencent e TypeSafe AI) —
 ordenados do mais barato ao mais caro, com a economia (ou o quanto custaria a mais) em
-relação ao que você usou.
+relação ao que você usou. Modelos que não conversam, como o Jev, aparecem em uma categoria
+própria e não entram no menor custo.
 
 ## Origem
 
@@ -166,6 +167,22 @@ curl -X POST https://economia-calculadora.vercel.app/api/compare \
   -d '{"inputTokens":1000000,"outputTokens":100000,"baselineModelId":"gpt-6.2-sol","limit":5}'
 ```
 
+O volume informado é a soma do período, não uma chamada só. O custo usa a faixa-base de contexto:
+se cada chamada do exemplo passasse de 272 mil tokens de entrada, o GPT-6.2 Sol custaria US$ 5,50,
+e não US$ 3,00. A aba “Contexto & Custo” calcula essa faixa chamada a chamada.
+
+`results` e `cheapest` trazem só modelos de conversa (`category: "chat"`). Os que não conversam
+(`category: "structured_decision"`) vêm em `nonConversational`, e a economia entre categorias
+diferentes é `null`.
+
+#### IDs retirados
+
+Usar em `baselineModelId` um ID que saiu do catálogo retorna HTTP 400 (ou `isError` no MCP) com o
+motivo. Em REST, `details.code` é `model_retired`; para um ID que nunca existiu, é
+`model_not_found`. Não há alias: trocar o modelo em silêncio mudaria o custo sem avisar. Para
+migrar, escolha um ID de `GET /api/models`. Os IDs retirados e os motivos estão em
+`RETIRED_MODELS` (`js/pricing.js`) e em `docs/pricing-review-2027-01-02.md`.
+
 As rotas aplicam limite de corpo e um rate limit de melhor esforço por instância serverless,
 informado nos headers `RateLimit-*`. Em tráfego elevado, complemente essa proteção com o
 Firewall da Vercel ou um armazenamento distribuído. Consulte também a
@@ -214,15 +231,20 @@ Os provedores não oferecem uma API oficial única e estável para todos os pre�
 foi construído" acima). Cada modelo em `js/pricing.js` é um objeto:
 
 ```js
-{ id, provider, name, input, output, batchDiscount, promoUntil, note }
+{ id, provider, name, category, input, output, batchDiscount, promoUntil, note }
 ```
 
+- `category` (opcional): omitir em modelos de conversa. `"structured_decision"` separa os que não
+  conversam.
 - `input` / `output`: US$ por 1 milhão de tokens, sem desconto de cache.
 - `batchDiscount` (opcional, 0 a 1): desconto da Batch API do provedor, só quando publicado
   oficialmente (ex.: `0.5` = 50% off). Omitir quando o provedor não publica esse desconto.
 - `promoUntil` (opcional, `AAAA-MM-DD`): último dia de um preço promocional. `npm test` falha depois
   dessa data, para que a promoção não expire em silêncio.
 - `note`: observação curta (contexto longo, cache, preço promocional etc.).
+
+Ao retirar um modelo, mova o ID para `RETIRED_MODELS` com a data e o motivo, para que a API e o
+MCP expliquem o erro a quem ainda o usa.
 
 Depois de uma revisão manual (inclusive as disparadas pela Issue automática), atualize
 `PRICING_META.updatedAt`, rode `npm run check` e finalize com `npm run accept:drift` para

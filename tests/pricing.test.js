@@ -3,7 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { PRICING, PRICING_META } = require("../js/pricing.js");
+const { PRICING, PRICING_META, RETIRED_MODELS } = require("../js/pricing.js");
+const { calcCost } = require("../js/calculator.js");
+const { CONTEXT_MODELS } = require("../js/context-models.js");
 
 test("tabela possui modelos válidos e IDs únicos", () => {
   assert.ok(PRICING.length >= 25);
@@ -64,12 +66,15 @@ test("promoções têm data de fim e não expiraram", () => {
 });
 
 test("modelos desligados ou redirecionados pelos provedores ficam fora da tabela", () => {
-  const retired = [
-    "gpt-5", "gpt-5-nano", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash",
-    "grok-build-0.1", "mistral-medium-3.5", "mistral-large-3", "kimi-k2.7-code", "kimi-k2.7-code-highspeed",
-    "kimi-k2.6", "perplexity-sonar-pro", "tencent-hy4-preview",
-  ];
-  for (const id of retired) assert.equal(PRICING.some((model) => model.id === id), false, id);
+  const report = fs.readFileSync(path.join(__dirname, "..", "docs/pricing-review-2027-01-02.md"), "utf8");
+  assert.equal(Object.keys(RETIRED_MODELS).length, 14);
+  for (const [id, { provider, removedAt, reason }] of Object.entries(RETIRED_MODELS)) {
+    assert.equal(PRICING.some((model) => model.id === id), false, id);
+    assert.ok(PRICING_META.sources[provider], id);
+    assert.match(removedAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(reason, id);
+    assert.ok(report.includes(`\`${id}\``), `${id} ausente do relatório`);
+  }
 });
 
 test("preços conferidos nas fontes oficiais em 02/01/2027", () => {
@@ -123,4 +128,29 @@ test("textos públicos e contrato OpenAPI acompanham o tamanho do catálogo", ()
   assert.match(read("README.md"), new RegExp(`\\*\\*${models} modelos em ${providers}\\s+provedores\\*\\*`));
   assert.ok(read("docs/LINKEDIN_POST.md").includes(`${models} modelos de ${providers} provedores`));
   assert.equal(JSON.parse(read("openapi.json")).components.schemas.ComparisonInput.properties.limit.maximum, models);
+});
+
+test("exemplos publicados batem com a tabela na faixa-base e na faixa longa", () => {
+  const post = fs.readFileSync(path.join(__dirname, "..", "docs/LINKEDIN_POST.md"), "utf8");
+  const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
+  const price = (id) => PRICING.find((model) => model.id === id);
+  const usd = (value) => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const long = (model, tier) => ({ input: model.input * tier.inputMultiplier, output: model.output * tier.outputMultiplier });
+  const solTier = CONTEXT_MODELS.find((model) => model.id === "gpt-6.2-sol").longContext;
+  const preset = [267_400_000, 114_600_000];
+
+  // O GPT-5.5 Pro não está no catálogo de contexto; a faixa dele é a mesma (2× e 1,5×), como diz a nota.
+  assert.match(price("gpt-5.5-pro").note, />272k: input 2× e output 1,5×/);
+  for (const [name, base, longCost] of [
+    ["Tencent Hy4.1 flash", calcCost(price("tencent-hy4-flash"), ...preset), null],
+    ["Claude Sonnet 5.6", calcCost(price("claude-sonnet-5-6"), ...preset), null],
+    ["GPT-6.2 Sol", calcCost(price("gpt-6.2-sol"), ...preset), calcCost(long(price("gpt-6.2-sol"), solTier), ...preset)],
+    ["GPT-5.5 Pro", calcCost(price("gpt-5.5-pro"), ...preset), calcCost(long(price("gpt-5.5-pro"), solTier), ...preset)],
+  ]) {
+    assert.ok(post.includes(`| ${name} | US$ ${usd(base)} | US$ ${usd(longCost ?? base)}`), name);
+  }
+
+  const call = [1_000_000, 100_000];
+  assert.ok(readme.includes(`US$ ${usd(calcCost(long(price("gpt-6.2-sol"), solTier), ...call))}`));
+  assert.ok(readme.includes(`US$ ${usd(calcCost(price("gpt-6.2-sol"), ...call))}`));
 });

@@ -150,7 +150,7 @@ test("interface renderiza, atualiza câmbio e executa o preset", async () => {
   const { elements, usageModeButtons } = createAppContext();
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.equal((elements.results.innerHTML.match(/<tr/g) || []).length, PRICING.length);
+  assert.equal((elements.results.innerHTML.match(/class="rank-cell"/g) || []).length, PRICING.length);
   assert.match(elements.usedSummary.innerHTML, /\$16\.00/);
   assert.equal(elements.rateWrap.hidden, true);
   assert.equal(elements.rate.value, "5.1526");
@@ -200,9 +200,15 @@ test("preferência salva de modelo aposentado volta ao padrão sem erro", async 
   assert.equal(elements.modelUsed.value, PRICING[0].id);
   assert.equal(elements.inputTokens.value, "2000000");
   assert.equal(elements.emptyState.hidden, true);
+  assert.match(elements.summaryFootnoteText.textContent, /\(gpt-5\) saiu da tabela: desligado pela OpenAI/);
+
+  elements.modelUsed.value = "gpt-6.2-sol";
+  elements.modelUsed.listeners.input();
+  assert.doesNotMatch(elements.summaryFootnoteText.textContent, /saiu da tabela/);
 
   const kept = createAppContext({ prefs: { modelUsed: "glm-4.6" } });
   assert.equal(kept.elements.modelUsed.value, "glm-4.6");
+  assert.doesNotMatch(kept.elements.summaryFootnoteText.textContent, /saiu da tabela/);
 });
 
 test("recusa volumes acima do teto por cenário com mensagem clara", async () => {
@@ -256,4 +262,44 @@ test("busca reduz o ranking sem alterar o cálculo principal", async () => {
   assert.equal((elements.results.innerHTML.match(/<tr/g) || []).length, deepSeekCount);
   assert.equal(elements.resultCount.textContent, `${deepSeekCount} modelos`);
   assert.match(elements.usedSummary.innerHTML, /\$16\.00/);
+});
+
+test("Jev fica em categoria própria e nunca vira sugestão de menor custo", async () => {
+  const { elements } = createAppContext();
+  await new Promise((resolve) => setImmediate(resolve));
+  elements.presetBtn.listeners.click();
+  elements.modelUsed.value = "gpt-5.5-pro";
+  elements.modelUsed.listeners.input();
+
+  const html = elements.results.innerHTML;
+  const [chat, others] = html.split("Não conversacionais");
+  assert.ok(others, "seção própria ausente");
+  assert.doesNotMatch(chat, />Jev/);
+  assert.match(others, />Jev/);
+  assert.match(others, /Outra categoria, sem comparação/);
+  assert.doesNotMatch(others, /Menor custo|Economiza|rank-number best/);
+  assert.match(chat.split("</tr>")[0], /Tencent Hy4\.1 flash.*Menor custo/s);
+
+  assert.match(elements.usedSummary.innerHTML, /Tencent Hy4\.1 flash/);
+  assert.doesNotMatch(elements.usedSummary.innerHTML, /Jev/);
+  assert.match(elements.usedSummary.innerHTML, /Modelos comparados<\/span><strong>71</);
+
+  // US$ 28.650 contra US$ 50,92 é 99,8%: arredondar para 100% diria que sai de graça.
+  assert.match(elements.usedSummary.innerHTML, /−99,8%/);
+  assert.doesNotMatch(html + elements.usedSummary.innerHTML, /[^\d]100%/);
+});
+
+test("escolher o Jev não gera economia contra modelos de conversa", async () => {
+  const { elements } = createAppContext();
+  await new Promise((resolve) => setImmediate(resolve));
+  elements.modelUsed.value = "jev";
+  elements.modelUsed.listeners.input();
+  assert.match(elements.usedSummary.innerHTML, /Não é um modelo de conversa/);
+  assert.doesNotMatch(elements.usedSummary.innerHTML, /Maior economia|mais econômico/);
+  assert.doesNotMatch(elements.results.innerHTML, /Economiza|a mais/);
+
+  elements.providerFilter.value = "TypeSafe AI";
+  elements.providerFilter.listeners.input();
+  assert.equal(elements.resultCount.textContent, "1 modelo");
+  assert.match(elements.results.innerHTML, /Não conversacionais/);
 });
