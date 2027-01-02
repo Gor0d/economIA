@@ -72,7 +72,11 @@ export const modelsOutputSchema = z.object({
 });
 
 function buildServer() {
-  const server = new McpServer({ name: "economia-price-comparator", version: "1.0.0" });
+  const server = new McpServer(
+    { name: "economia-price-comparator", version: "1.0.0" },
+    // As ferramentas têm no máximo 6 argumentos simples. O SDK só limita isso quando a opção é definida.
+    { maxToolInputElements: 20 }
+  );
   server.registerTool("compare_ai_model_prices", {
     title: "Comparar preços de modelos de IA",
     description: "Compara o custo estimado do mesmo consumo de tokens entre modelos e provedores de IA. Use quando o usuário perguntar qual modelo custa menos ou quanto economizaria. results e cheapest só trazem modelos de conversa; os que não conversam vêm em nonConversational e não devem ser sugeridos como alternativa mais barata.",
