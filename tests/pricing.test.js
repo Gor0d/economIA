@@ -133,6 +133,7 @@ test("textos públicos e contrato OpenAPI acompanham o tamanho do catálogo", ()
 test("exemplos publicados batem com a tabela na faixa-base e na faixa longa", () => {
   const post = fs.readFileSync(path.join(__dirname, "..", "docs/LINKEDIN_POST.md"), "utf8");
   const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
+  const creative = fs.readFileSync(path.join(__dirname, "..", "docs/social/criativo-custo-ia.html"), "utf8");
   const price = (id) => PRICING.find((model) => model.id === id);
   const usd = (value) => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const long = (model, tier) => ({ input: model.input * tier.inputMultiplier, output: model.output * tier.outputMultiplier });
@@ -143,12 +144,18 @@ test("exemplos publicados batem com a tabela na faixa-base e na faixa longa", ()
   assert.match(price("gpt-5.5-pro").note, />272k: input 2× e output 1,5×/);
   for (const [name, base, longCost] of [
     ["Tencent Hy4.1 flash", calcCost(price("tencent-hy4-flash"), ...preset), null],
+    ["Gemini 3.8 Flash", calcCost(price("gemini-3.8-flash"), ...preset), null],
     ["Claude Sonnet 5.6", calcCost(price("claude-sonnet-5-6"), ...preset), null],
     ["GPT-6.2 Sol", calcCost(price("gpt-6.2-sol"), ...preset), calcCost(long(price("gpt-6.2-sol"), solTier), ...preset)],
     ["GPT-5.5 Pro", calcCost(price("gpt-5.5-pro"), ...preset), calcCost(long(price("gpt-5.5-pro"), solTier), ...preset)],
   ]) {
     assert.ok(post.includes(`| ${name} | US$ ${usd(base)} | US$ ${usd(longCost ?? base)}`), name);
+    assert.ok(creative.includes(`<dt>${name}</dt><dd>US$ ${Math.round(base).toLocaleString("pt-BR")}</dd>`), `criativo: ${name}`);
   }
+
+  const reviewed = PRICING_META.updatedAt.split("-").reverse().join("/");
+  assert.ok(creative.includes(`revisados em ${reviewed}`));
+  assert.ok(post.includes(`${PRICING.filter((model) => !model.category).length} modelos de conversa`));
 
   const call = [1_000_000, 100_000];
   assert.ok(readme.includes(`US$ ${usd(calcCost(long(price("gpt-6.2-sol"), solTier), ...call))}`));

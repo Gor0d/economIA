@@ -26,11 +26,25 @@ Qual modelo você usa hoje, e como acompanha esse custo?
 
 Fiz uma calculadora grátis para comparar o custo de APIs de IA. São 72 modelos de 14 provedores, em dólar e em real, sem cadastro. Preços revisados em 02/01/2027 nas páginas oficiais. É estimativa, não fatura: https://economia-calculadora.vercel.app/
 
+## Criativo comercial
+
+Imagem: `assets/social/criativo-custo-ia.png` (1080x1350).
+
+> Quanto a sua IA custaria em outro modelo?
+>
+> Informe os tokens que você usou e compare o mesmo consumo em 71 modelos de conversa, em dólar ou em real. Os preços vêm das páginas oficiais e foram revisados em 02/01/2027.
+>
+> É uma estimativa, e custo não mede qualidade. Ajuda a decidir quais modelos vale a pena testar.
+>
+> Calcule grátis, sem cadastro: https://economia-calculadora.vercel.app/
+
+Texto alternativo: "Custo estimado do mesmo consumo de 382 milhões de tokens: Tencent Hy4.1 flash US$ 51, Gemini 3.8 Flash US$ 1.261, Claude Sonnet 5.6 e GPT-6.2 Sol US$ 1.681, GPT-5.5 Pro US$ 28.650."
+
 ## Primeiro comentário (opcional)
 
 O código é público: https://github.com/Gor0d/economIA. Também tem API e MCP para consultar os preços direto do seu agente. Se achar um preço errado, abre uma issue com o link da fonte.
 
-## Imagem
+## Imagem do link
 
 - Arquivo: `assets/social/og-image.png`
 - Texto alternativo: "Banner do EconomIA, calculadora gratuita para comparar custos de tokens entre modelos de inteligência artificial."
@@ -42,9 +56,12 @@ Preset do site: 267,4 milhões de tokens de entrada e 114,6 milhões de saída, 
 | Modelo | Faixa-base | Todas as chamadas acima do limite |
 | --- | --- | --- |
 | Tencent Hy4.1 flash | US$ 50,92 | US$ 50,92 (sem segunda faixa) |
+| Gemini 3.8 Flash | US$ 1.260,60 | US$ 1.260,60 (sem segunda faixa) |
 | Claude Sonnet 5.6 | US$ 1.680,80 | US$ 1.680,80 (sem segunda faixa) |
 | GPT-6.2 Sol | US$ 1.680,80 | US$ 2.788,60 |
 | GPT-5.5 Pro | US$ 28.650,00 | US$ 46.986,00 |
+
+As imagens são geradas de `docs/social/*.html`. Se um preço mudar, atualize o HTML e exporte de novo.
 
 O site mostra a faixa-base. Os testes do projeto refazem essas contas a partir da tabela de preços.
 

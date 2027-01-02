@@ -203,7 +203,8 @@ A API não exige chave e só lê dados públicos versionados. Antes de divulgaç
 - `index.html` — estrutura da página
 - `css/style.css` — temas claro/escuro, responsividade e animações acessíveis
 - `assets/icons/` — favicons e ícone para dispositivos Apple
-- `assets/social/` — imagem usada nos cards de compartilhamento social
+- `assets/social/` — imagem dos cards de compartilhamento e criativo de divulgação
+- `docs/social/` — HTML de origem dessas imagens
 - `assets/logos/` — ícones locais dos provedores exibidos apenas para identificação
 - `assets/brand/` — símbolo e assinaturas horizontais da marca EconomIA para fundos claros e escuros
 - `js/pricing.js` — **tabela de preços** de cada modelo (US$ por 1M tokens de input/output)

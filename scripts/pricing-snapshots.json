@@ -2,71 +2,71 @@
   "Anthropic": {
     "hash": "bffb6c472dfd01f5111f2d0791c18e340569c3804e587953e4a082b74458d9e8",
     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
-    "checkedAt": "2027-01-02T09:20:07.558Z"
+    "checkedAt": "2027-01-02T11:39:43.402Z"
   },
   "OpenAI": {
     "hash": "9b693209cabacf140e4825b67edc6d136f351cd693e0da3ab9a6b359a9a1ed6a",
     "url": "https://developers.openai.com/api/docs/pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Google": {
     "hash": "54306d8fff8f6c614817387b1386b380275dd10eb1ee4abdb882451db7ed3c0b",
     "url": "https://aistudio.google.com/docs/pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "DeepSeek": {
     "hash": "33b4f55dfd499acf43db578d033cd674abca23b9ddbb8a6034f9503b4a45a8dd",
     "url": "https://api-docs.deepseek.com/quick_start/pricing/",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "xAI": {
     "hash": "44ee17e21059dc5b5cf9c0d637fde17e15ce87c1c863e10deba56d203350e7d3",
     "url": "https://docs.grok.com/developers/pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Mistral": {
     "hash": "d8e7ea929fcadb7c4c741592fd18b0a87a434596f58916dddeecbbf5a2929172",
     "url": "https://docs.mistral.ai/inference/pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Moonshot AI": {
     "hash": "010566040447af2390a62c9869c00ae86ff8b33d54d049d7f265342318d4b5b4",
     "url": "https://platform.kimi.ai/docs/pricing/chat",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Z.ai": {
     "hash": "b7bcde24d28ae851aeda81f8fb1aa60165c766b05ede913a3d54818c309310ac",
     "url": "https://docs.z.ai/guides/overview/pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Qwen": {
     "hash": "5bbaf08734487060d6f86be29ba8be42a29076ae20a52776d20ce0755eb19090",
     "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "MiniMax": {
     "hash": "d92fd2aa6660dd79d39c1b1b07d37d4db952b6d2ef4cbcf4c9e31c39b1ec5f3c",
     "url": "https://platform.minimax.io/docs/pricing/overview.md",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Cohere": {
     "hash": "872c07545cabb954cbe18d661f6ad5637ec2c412624cea7330699f960dc0ea44",
     "url": "https://cohere.com/pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Perplexity": {
     "hash": "fd58305cd4681ff1bf51dae8283b5d98823132e48dd2e23d78cfaf4e5db8bba9",
     "url": "https://docs.perplexity.ai/docs/agent-api/models.md",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "Tencent": {
     "hash": "2bbd70cac1f746a8e67b8abd0c1f5225b97d3f4d636e9ecda56973bea27956bc",
     "url": "https://www.tencentcloud.com/document/product/1300/78937",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   },
   "TypeSafe AI": {
     "hash": "5ccb7b285a85459cf5448e0efaf330e1d9af9efb8ef1af8c10f3a8c690449d15",
     "url": "https://typesafe.ai/pricing",
-    "checkedAt": "2027-01-02T09:20:07.559Z"
+    "checkedAt": "2027-01-02T11:39:43.403Z"
   }
 }
