@@ -29,7 +29,7 @@
           "required": true,
           "content": { "application/json": {
             "schema": { "$ref": "#/components/schemas/ComparisonInput" },
-            "example": { "inputTokens": 1000000, "outputTokens": 100000, "baselineModelId": "gpt-5", "provider": "OpenAI", "limit": 5 }
+            "example": { "inputTokens": 1000000, "outputTokens": 100000, "baselineModelId": "gpt-6.2-sol", "provider": "OpenAI", "limit": 5 }
           } }
         },
         "responses": {
@@ -56,7 +56,7 @@
           "baselineModelId": { "type": "string" },
           "batch": { "type": "boolean", "default": false },
           "provider": { "type": "string", "description": "Retorna somente modelos deste provedor" },
-          "limit": { "type": "integer", "minimum": 1, "maximum": 46, "description": "Limita resultados após ordenar por custo" }
+          "limit": { "type": "integer", "minimum": 1, "maximum": 72, "description": "Limita resultados após ordenar por custo" }
         },
         "additionalProperties": false
       },

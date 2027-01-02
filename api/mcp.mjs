@@ -55,6 +55,7 @@ const catalogModelSchema = z.object({
   input: z.number(),
   output: z.number(),
   batchDiscount: z.number().optional(),
+  promoUntil: z.string().optional(),
   note: z.string().optional(),
 });
 

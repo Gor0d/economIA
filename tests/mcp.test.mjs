@@ -11,7 +11,7 @@ test("schema MCP aceita o resultado estruturado da comparação", () => {
   const result = comparePrices({
     inputTokens: 1_000_000,
     outputTokens: 100_000,
-    baselineModelId: "gpt-5",
+    baselineModelId: "gpt-6.2-sol",
     limit: Math.min(10, PRICING.length),
   });
 

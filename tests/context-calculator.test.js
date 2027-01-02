@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const { CONTEXT_MODELS, CONTEXT_PRICING_META } = require("../js/context-models.js");
-const { PRICING } = require("../js/pricing.js");
+const { PRICING, PRICING_META } = require("../js/pricing.js");
 const {
   buildRecommendations,
   costFromActualUsage,
@@ -59,15 +59,23 @@ test("aplica a faixa de contexto longo à requisição inteira", () => {
   });
 
   assert.equal(result.rates.longContext, true);
-  assert.equal(result.rates.input, 8);
-  assert.equal(result.rates.cacheWrite, 10);
-  assert.equal(result.rates.output, 30);
-  assert.ok(Math.abs(result.totalWithCache - 2.7) < 1e-9);
+  assert.equal(result.rates.input, 10);
+  assert.equal(result.rates.cacheWrite, 12.5);
+  assert.equal(result.rates.output, 45);
+  assert.ok(Math.abs(result.totalWithCache - 3.45) < 1e-9);
+});
+
+test("Claude Haiku 5.5 muda de faixa acima de 100k tokens", () => {
+  const short = estimateCall({ model: model("claude-haiku-5-5"), inputTokens: 100_000, outputTokens: 1_000 });
+  const long = estimateCall({ model: model("claude-haiku-5-5"), inputTokens: 100_001, outputTokens: 1_000 });
+  const rounded = (rates) => [rates.input, rates.cachedInput, rates.cacheWrite, rates.output].map((n) => Number(n.toFixed(6)));
+  assert.deepEqual(rounded(short.rates), [0.1, 0.01, 0.125, 0.5]);
+  assert.deepEqual(rounded(long.rates), [0.5, 0.05, 0.625, 2.5]);
 });
 
 test("projeta o reenvio e crescimento do histórico a cada turno", () => {
   const result = projectConversation({
-    model: model("gemini-3.7-flash"),
+    model: model("gemini-3.8-flash"),
     baseInputTokens: 1_000,
     probableOutputTokens: 500,
     nextPromptTokens: 100,
@@ -160,7 +168,7 @@ test("calcula o custo real a partir do usage normalizado (cache lido + gravado +
 });
 
 test("catálogo de contexto tem fontes oficiais e não diverge dos preços-base", () => {
-  assert.equal(CONTEXT_PRICING_META.updatedAt, "2026-09-23");
+  assert.equal(CONTEXT_PRICING_META.updatedAt, PRICING_META.updatedAt);
   for (const source of Object.values(CONTEXT_PRICING_META.sources)) assert.match(source, /^https:\/\//);
 
   for (const contextModel of CONTEXT_MODELS) {

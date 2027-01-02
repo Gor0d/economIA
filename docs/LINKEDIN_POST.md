@@ -1,47 +1,48 @@
-# Post para lançamento no LinkedIn
+# Textos de divulgação
 
-## Texto principal
+Números conferidos em 02/01/2027. Se a tabela mudar, refaça a conta antes de publicar.
 
-Você sabe quanto a sua IA realmente custa antes da fatura chegar?
+## LinkedIn
 
-O preço por 1 milhão de tokens parece pequeno. O problema aparece quando agentes fazem várias chamadas, reenviam o histórico inteiro, carregam documentos e ferramentas a cada turno e geram tokens de raciocínio e saída. Uma diferença de centavos na tabela pode virar milhares de dólares em produção.
+Quanto custa rodar a mesma carga em modelos de IA diferentes?
 
-Foi por isso que criei o **EconomIA**, uma calculadora gratuita e aberta para comparar custos de APIs de inteligência artificial.
+Peguei um consumo de 382 milhões de tokens e comparei. No Tencent Hy4.1 flash dá cerca de US$ 51. No GPT-5.5 Pro, US$ 28.650. GPT-6.2 Sol e Claude Sonnet 5.6 empatam em cerca de US$ 1.681.
 
-Hoje ela reúne **46 modelos de 13 provedores**, incluindo OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral, Kimi, Qwen, MiniMax e Tencent.
+Isso não diz qual modelo é melhor. Diz quanto cada um custaria com o mesmo volume. Qualidade você precisa testar na sua tarefa.
 
-Com ela você pode:
+Fiz o EconomIA para essa conta. São 72 modelos de 14 provedores, com valores em dólar e em real. Também dá para simular Batch API e estimar quanto uma conversa longa custa com cache.
 
-• informar tokens de entrada e saída — ou apenas o total;
-• comparar o mesmo consumo entre todos os modelos;
-• converter automaticamente de dólar para real;
-• simular Batch API nos provedores que oferecem desconto;
-• estimar o tamanho do contexto antes da chamada;
-• separar system prompt, histórico, documentos/RAG e ferramentas;
-• projetar o crescimento e o custo de uma conversa em até 100 turnos;
-• simular cache e faixas de contexto longo;
-• colar o objeto `usage` da API para comparar estimativa e consumo real.
+É grátis e não pede cadastro. O texto que você cola na aba de contexto fica no seu navegador.
 
-No exemplo de 382 milhões de tokens disponível no site, o custo estimado vai de cerca de **US$ 59 a US$ 28,6 mil**, dependendo do modelo. Isso não quer dizer que os modelos entregam a mesma qualidade — e esse é justamente o ponto. Escolher bem exige olhar custo, capacidade, latência e qualidade para cada tarefa, não apenas usar o modelo mais caro em tudo.
+Revisei os preços em 2 de janeiro nas páginas oficiais, e o link de cada fonte está no site. Mesmo assim, confira com o provedor antes de fechar orçamento, porque preço de IA muda rápido.
 
-O cálculo acontece localmente no navegador, o texto usado na aba de contexto não é enviado ao EconomIA e o acesso é gratuito, sem cadastro. Os preços ficam versionados no GitHub, com fontes oficiais e monitoramento diário de mudanças.
+https://economia-calculadora.vercel.app/
 
-Teste aqui: https://economia-calculadora.vercel.app/
+Qual modelo você usa hoje, e como acompanha esse custo?
 
-Código-fonte: https://github.com/Gor0d/economIA
+## Versão curta (X, WhatsApp, comunidades)
 
-O projeto também oferece API pública, OpenAPI e MCP para integração com ChatGPT, Claude e Codex.
+Fiz uma calculadora grátis para comparar o custo de APIs de IA. São 72 modelos de 14 provedores, em dólar e em real, sem cadastro. Preços revisados em 02/01/2027 nas páginas oficiais. É estimativa, não fatura: https://economia-calculadora.vercel.app/
 
-Se fizer sentido para alguém do seu time, compartilhe. Feedback e contribuições são bem-vindos.
+## Primeiro comentário (opcional)
 
-#InteligenciaArtificial #IA #FinOps #APIs #DesenvolvimentoDeSoftware
+O código é público: https://github.com/Gor0d/economIA. Também tem API e MCP para consultar os preços direto do seu agente. Se achar um preço errado, abre uma issue com o link da fonte.
 
-## Material para acompanhar o post
+## Imagem
 
-- Imagem recomendada: `assets/social/og-image.png`.
-- Link: https://economia-calculadora.vercel.app/
-- Texto alternativo: “Banner do EconomIA, calculadora gratuita para comparar custos de tokens entre modelos de inteligência artificial.”
+- Arquivo: `assets/social/og-image.png`
+- Texto alternativo: "Banner do EconomIA, calculadora gratuita para comparar custos de tokens entre modelos de inteligência artificial."
 
-## Nota sobre o exemplo
+## De onde saem os números
 
-O intervalo de US$ 59,21 a US$ 28.650,00 usa o preset do site: 267,4 milhões de tokens de entrada e 114,6 milhões de saída, com preços Standard e sem cache. A comparação mantém o mesmo volume em todos os modelos e não afirma equivalência de qualidade ou capacidade.
+Preset do site: 267,4 milhões de tokens de entrada e 114,6 milhões de saída, preço padrão, sem cache e sem Batch.
+
+| Modelo | Custo |
+| --- | --- |
+| Tencent Hy4.1 flash | US$ 50,92 |
+| GPT-6.2 Sol e Claude Sonnet 5.6 | US$ 1.680,80 |
+| GPT-5.5 Pro | US$ 28.650,00 |
+
+O primeiro lugar no ranking do site é o Jev, com US$ 11,23. Ele ficou fora do texto porque é um modelo de decisão estruturada e não conversa, então não seria uma comparação justa. O cálculo também ignora as faixas de contexto longo, que encarecem prompts muito grandes em alguns modelos.
+
+Não diga "código aberto": o repositório é público, mas não tem arquivo de licença.

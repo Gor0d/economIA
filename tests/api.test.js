@@ -3,10 +3,10 @@ const assert = require("node:assert/strict");
 const { comparePrices, listModels } = require("../api/_comparison.js");
 
 test("API ordena resultados por custo e calcula baseline", () => {
-  const result = comparePrices({ inputTokens: 1_000_000, outputTokens: 100_000, baselineModelId: "gpt-5" });
+  const result = comparePrices({ inputTokens: 1_000_000, outputTokens: 100_000, baselineModelId: "gpt-6.2-sol" });
   assert.ok(result.results.length > 30);
   assert.equal(result.results[0].modelId, result.cheapest.modelId);
-  assert.equal(result.baseline.modelId, "gpt-5");
+  assert.equal(result.baseline.modelId, "gpt-6.2-sol");
   assert.ok(result.results.every((row, index, rows) => index === 0 || rows[index - 1].costUsd <= row.costUsd));
 });
 

@@ -133,7 +133,8 @@ function loadPrefs() {
     const prefs = JSON.parse(raw);
     if (prefs.currency) els.currency.value = prefs.currency;
     if (prefs.rate) els.rate.value = prefs.rate;
-    if (prefs.modelUsed) els.modelUsed.value = prefs.modelUsed;
+    // Um modelo salvo pode ter saído da tabela (aposentado); nesse caso fica o padrão.
+    if (PRICING.some((model) => model.id === prefs.modelUsed)) els.modelUsed.value = prefs.modelUsed;
     if (prefs.inputTokens) els.inputTokens.value = prefs.inputTokens;
     if (prefs.outputTokens) els.outputTokens.value = prefs.outputTokens;
     if (prefs.outputShare) els.outputShare.value = prefs.outputShare;

@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { reconcileSnapshot } from "./pricing-monitor-core.mjs";
+import { extractPriceSignal, reconcileSnapshot } from "./pricing-monitor-core.mjs";
 
 const require = createRequire(import.meta.url);
 const { PRICING_META } = require("../js/pricing.js");
@@ -31,32 +31,6 @@ function loadSnapshots() {
   }
 }
 
-function extractVisibleText(html) {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-// Só os valores em dólar (ex: "$3.00", "$0.10") — ignora o resto do texto da
-// página, que é o que costuma variar sem relação nenhuma com preço.
-//
-// Algumas páginas (ex: Moonshot AI/Kimi, um app Next.js) não têm "$3.00" como
-// texto contíguo no HTML — o preço vem serializado do React em pedaços
-// separados, tipo `` `$`,`3.00` `` dentro de um <script>. Casamos esse padrão
-// também, direto no HTML bruto (antes de remover as tags).
-function extractPriceSignal(html, visibleText) {
-  const plainMatches = visibleText.match(/\$\s?\d[\d,.]*/g) || [];
-  const usdMatches = [...visibleText.matchAll(/\bUSD\s+(\d[\d,.]*)/gi)].map((m) => `$${m[1]}`);
-  const rscMatches = [...html.matchAll(/`\$`\s*,\s*`([\d.,]+)`/g)].map((m) => `$${m[1]}`);
-  const all = [...plainMatches, ...usdMatches, ...rscMatches];
-  return [...new Set(all.map((m) => m.replace(/\s+/g, "").replace(/,$/, "").toLowerCase()))].sort();
-}
-
 function hashSignal(signal) {
   return createHash("sha256").update(signal.join("|")).digest("hex");
 }
@@ -73,7 +47,7 @@ async function fetchPriceSignal(url) {
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const html = await response.text();
-  return extractPriceSignal(html, extractVisibleText(html));
+  return extractPriceSignal(html);
 }
 
 function sleep(ms) {

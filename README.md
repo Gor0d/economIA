@@ -8,7 +8,7 @@
 
 Site que responde uma pergunta simples: *"quanto eu gastei, e quanto teria gasto se
 tivesse usado outro modelo?"*. Você informa os tokens de entrada/saída e o modelo usado; a
-calculadora mostra o custo com todos os modelos cadastrados — hoje **58 modelos em 14
+calculadora mostra o custo com todos os modelos cadastrados — hoje **72 modelos em 14
 provedores** (Anthropic, OpenAI, Google, DeepSeek, xAI, Mistral, Moonshot AI, Z.ai,
 Qwen, MiniMax, Cohere, Perplexity, Tencent e TypeSafe AI) —
 ordenados do mais barato ao mais caro, com a economia (ou o quanto custaria a mais) em
@@ -103,8 +103,9 @@ npm run accept:drift    # após revisar preços/fontes, aceita os sinais atuais 
   e fontes oficiais separados. O texto digitado nunca sai do navegador.
 - **Dois modos de entrada**: tokens de entrada/saída separados, ou só o total com uma
   estimativa de divisão (com perfis prontos: chat, código, agentes).
-- **Modo de cobrança Padrão / Batch API (−50%)**: aplica o desconto oficial de Batch API nos
-  modelos que o publicam (Anthropic, OpenAI, Google e Qwen); os demais mostram "sem Batch API" e
+- **Modo de cobrança Padrão / Batch API (até −50%)**: aplica o desconto oficial de Batch API nos
+  modelos que o publicam (50% em Anthropic, OpenAI, Google, Mistral e Qwen3.8 Max; 40% em Kimi K3 e
+  K3.1 Pro; 20% no Grok); os demais mostram "sem Batch API" e
   mantêm o preço padrão — nunca inventa desconto onde não é documentado.
 - **Câmbio USD→BRL automático**, com cache de 12h no navegador e opção de digitar um valor
   manual.
@@ -162,7 +163,7 @@ Exemplo:
 ```bash
 curl -X POST https://economia-calculadora.vercel.app/api/compare \
   -H "Content-Type: application/json" \
-  -d '{"inputTokens":1000000,"outputTokens":100000,"baselineModelId":"gpt-5","limit":5}'
+  -d '{"inputTokens":1000000,"outputTokens":100000,"baselineModelId":"gpt-6.2-sol","limit":5}'
 ```
 
 As rotas aplicam limite de corpo e um rate limit de melhor esforço por instância serverless,
@@ -213,44 +214,47 @@ Os provedores não oferecem uma API oficial única e estável para todos os pre�
 foi construído" acima). Cada modelo em `js/pricing.js` é um objeto:
 
 ```js
-{ id, provider, name, input, output, batchDiscount, note }
+{ id, provider, name, input, output, batchDiscount, promoUntil, note }
 ```
 
 - `input` / `output`: US$ por 1 milhão de tokens, sem desconto de cache.
 - `batchDiscount` (opcional, 0 a 1): desconto da Batch API do provedor, só quando publicado
   oficialmente (ex.: `0.5` = 50% off). Omitir quando o provedor não publica esse desconto.
+- `promoUntil` (opcional, `AAAA-MM-DD`): último dia de um preço promocional. `npm test` falha depois
+  dessa data, para que a promoção não expire em silêncio.
 - `note`: observação curta (contexto longo, cache, preço promocional etc.).
 
 Depois de uma revisão manual (inclusive as disparadas pela Issue automática), atualize
 `PRICING_META.updatedAt`, rode `npm run check` e finalize com `npm run accept:drift` para
 registrar a nova baseline. Fontes oficiais usadas na última
-atualização (23/09/2026):
+atualização (02/01/2027):
 
 - Anthropic (Claude): https://platform.claude.com/docs/en/about-claude/pricing
 - OpenAI: https://developers.openai.com/api/docs/pricing
-- Google Gemini: https://ai.google.dev/gemini-api/docs/pricing
+- Google Gemini: https://aistudio.google.com/docs/pricing
 - DeepSeek: https://api-docs.deepseek.com/quick_start/pricing/
-- xAI Grok: https://docs.x.ai/developers/pricing
-- Mistral: https://mistral.ai/pricing/api/
+- xAI Grok: https://docs.grok.com/developers/pricing
+- Mistral: https://docs.mistral.ai/inference/pricing
 - Moonshot AI (Kimi): https://platform.kimi.ai/docs/pricing/chat
 - Z.ai (GLM): https://docs.z.ai/guides/overview/pricing
 - Qwen: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-- MiniMax: https://platform.minimax.io/docs/guides/pricing-paygo.md
+- MiniMax: https://platform.minimax.io/docs/pricing/overview.md
 - Cohere: https://cohere.com/pricing
-- Perplexity: https://docs.perplexity.ai/getting-started/pricing
-- Tencent Hy: https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/
-- TypeSafe AI (Jev): https://typesafe.ai/blog/introducing-system-one-models-and-jev
+- Perplexity: https://docs.perplexity.ai/docs/agent-api/models.md
+- Tencent Hy: https://www.tencentcloud.com/document/product/1300/78937
+- TypeSafe AI (Jev): https://typesafe.ai/pricing
+
+Relatório da última conferência, modelo a modelo: `docs/pricing-review-2027-01-02.md`.
 
 ## O que a calculadora **não** modela (por simplicidade)
 
-- **Horário de pico da DeepSeek**: a comparação usa a tarifa de pico, mais conservadora.
-  As tarifas fora de pico aparecem na observação dos modelos, mas a troca por horário não é
-  aplicada automaticamente.
+- **Horário de pico da DeepSeek**: as tarifas de pico e fora de pico aparecem como linhas
+  separadas; a troca por horário não é aplicada automaticamente.
 - **Cache de prompt na comparação geral**: a aba “Comparar consumo” continua usando preço
   cheio. A aba “Contexto & Custo” modela cache para OpenAI, Anthropic e Google como cenário
   pré-chamada; armazenamento por hora e descontos contratuais continuam fora do total.
 - **Preços por contexto longo**: a aba de contexto aplica as faixas publicadas aos modelos
-  OpenAI GPT-5.6 e Gemini 3.1 Pro. A comparação geral e os demais provedores continuam usando
+  OpenAI, Claude Haiku 5.5 e Gemini 3.1 Pro. A comparação geral e os demais provedores continuam usando
   o preço-base.
 - **Diferenças de tokenização**: o mesmo texto pode gerar quantidades diferentes de tokens em
   modelos distintos. A comparação assume o mesmo volume informado em todos os modelos e deve

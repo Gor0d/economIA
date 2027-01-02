@@ -42,7 +42,7 @@ function createElement(id = "", dataset = {}) {
   };
 }
 
-function createAppContext() {
+function createAppContext({ prefs } = {}) {
   const ids = [
     "inputTokens",
     "outputTokens",
@@ -104,6 +104,7 @@ function createAppContext() {
   ];
 
   const storage = new Map();
+  if (prefs) storage.set("calc-tokens-prefs", JSON.stringify(prefs));
   const context = vm.createContext({
     AbortController,
     console,
@@ -150,7 +151,7 @@ test("interface renderiza, atualiza câmbio e executa o preset", async () => {
   await new Promise((resolve) => setImmediate(resolve));
 
   assert.equal((elements.results.innerHTML.match(/<tr/g) || []).length, PRICING.length);
-  assert.match(elements.usedSummary.innerHTML, /\$20\.00/);
+  assert.match(elements.usedSummary.innerHTML, /\$16\.00/);
   assert.equal(elements.rateWrap.hidden, true);
   assert.equal(elements.rate.value, "5.1526");
   assert.match(elements.rateStatus.textContent, /Automático/);
@@ -191,6 +192,17 @@ test("interface renderiza, atualiza câmbio e executa o preset", async () => {
   elements.rate.listeners.input();
   assert.equal(elements.emptyState.hidden, false);
   assert.match(elements.emptyState.textContent, /maior que zero/);
+});
+
+test("preferência salva de modelo aposentado volta ao padrão sem erro", async () => {
+  const { elements } = createAppContext({ prefs: { modelUsed: "gpt-5", inputTokens: "2000000", outputTokens: "1000" } });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(elements.modelUsed.value, PRICING[0].id);
+  assert.equal(elements.inputTokens.value, "2000000");
+  assert.equal(elements.emptyState.hidden, true);
+
+  const kept = createAppContext({ prefs: { modelUsed: "glm-4.6" } });
+  assert.equal(kept.elements.modelUsed.value, "glm-4.6");
 });
 
 test("recusa volumes acima do teto por cenário com mensagem clara", async () => {
@@ -243,5 +255,5 @@ test("busca reduz o ranking sem alterar o cálculo principal", async () => {
   const deepSeekCount = PRICING.filter((model) => model.provider === "DeepSeek").length;
   assert.equal((elements.results.innerHTML.match(/<tr/g) || []).length, deepSeekCount);
   assert.equal(elements.resultCount.textContent, `${deepSeekCount} modelos`);
-  assert.match(elements.usedSummary.innerHTML, /\$20\.00/);
+  assert.match(elements.usedSummary.innerHTML, /\$16\.00/);
 });
